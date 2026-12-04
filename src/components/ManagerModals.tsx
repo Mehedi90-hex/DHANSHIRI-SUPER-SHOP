@@ -61,7 +61,7 @@ export function LoginModal({
   onLogin: (username: string, password: string) => Promise<string | null>;
   t: TranslationDictionary;
 }) {
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,6 +69,7 @@ export function LoginModal({
   useEffect(() => {
     if (open) {
       setError(null);
+      setUsername('');
       setPassword('');
     }
   }, [open]);
@@ -90,7 +91,7 @@ export function LoginModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-200">
           <Lock className="h-4 w-4 shrink-0" />
-          <span>{t.auth.demoHint}</span>
+          <span>{t.auth.protectedNotice}</span>
         </div>
 
         {error && (
@@ -104,6 +105,7 @@ export function LoginModal({
           <input
             type="text"
             required
+            autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             className={inputCls}
@@ -114,6 +116,7 @@ export function LoginModal({
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
@@ -122,16 +125,6 @@ export function LoginModal({
         </div>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              setUsername('admin');
-              setPassword('dhanshiri123');
-            }}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            Auto-fill
-          </button>
           <button
             type="button"
             onClick={onClose}

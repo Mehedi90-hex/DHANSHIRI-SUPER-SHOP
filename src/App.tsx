@@ -504,22 +504,22 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <div className="flex min-h-screen">
         {/* Sidebar Navigation (Desktop) */}
-        <aside className="hidden w-64 shrink-0 flex-col border-e border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
-          <div className="islamic-lattice flex items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-xs">
-              <IslamicEmblem className="h-6 w-6" />
+        <aside className="hidden w-56 shrink-0 flex-col border-e border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
+          <div className="islamic-lattice flex items-center gap-2.5 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-xs">
+              <IslamicEmblem className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate font-display text-lg font-bold tracking-tight text-emerald-900 dark:text-emerald-300">
+              <p className="truncate font-display text-base font-bold tracking-tight text-emerald-900 dark:text-emerald-300">
                 {t.brandName}
               </p>
-              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                 {t.brandSubtitle}
               </p>
             </div>
           </div>
 
-          <nav className="flex-1 space-y-1 p-3">
+          <nav className="flex-1 space-y-0.5 p-2.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeSection === item.id;
@@ -528,7 +528,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveSection(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-emerald-700 text-white shadow-xs'
                       : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
@@ -541,7 +541,7 @@ export default function App() {
             })}
           </nav>
 
-          <div className="border-t border-slate-200 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <div className="border-t border-slate-200 px-4 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <p className="font-semibold text-slate-700 dark:text-slate-200">DHANSHIRI</p>
             <p className="mt-0.5">{t.developedBy}</p>
           </div>
@@ -554,25 +554,25 @@ export default function App() {
               className="fixed inset-0 bg-slate-950/60"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <aside className="relative z-10 flex w-72 flex-col bg-white shadow-2xl dark:bg-slate-900">
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white">
-                    <IslamicEmblem className="h-5 w-5" />
+            <aside className="relative z-10 flex w-64 flex-col bg-white shadow-2xl dark:bg-slate-900">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+                    <IslamicEmblem className="h-4 w-4" />
                   </div>
-                  <span className="font-display text-base font-bold text-emerald-900 dark:text-emerald-300">
+                  <span className="font-display text-sm font-bold text-emerald-900 dark:text-emerald-300">
                     {t.brandName}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-              <nav className="flex-1 space-y-1 p-3">
+              <nav className="flex-1 space-y-0.5 p-2.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = activeSection === item.id;
@@ -584,7 +584,7 @@ export default function App() {
                         setActiveSection(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                         active
                           ? 'bg-emerald-700 text-white'
                           : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -604,20 +604,20 @@ export default function App() {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Header */}
           <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-5">
               {/* Left: Mobile menu + Global Search Bar */}
-              <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
+                  className="rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
                   aria-label="Open menu"
                 >
-                  <Menu className="h-5 w-5" />
+                  <Menu className="h-4 w-4" />
                 </button>
 
-                <div className="relative max-w-md flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 rtl:right-3.5 rtl:left-auto" />
+                <div className="relative max-w-sm flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 rtl:right-3 rtl:left-auto" />
                   <input
                     type="search"
                     value={globalQuery}
@@ -625,21 +625,21 @@ export default function App() {
                     onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                     onChange={(e) => setGlobalQuery(e.target.value)}
                     placeholder={t.topbar.searchPlaceholder}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 rtl:pr-10 rtl:pl-4"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 rtl:pr-9 rtl:pl-3"
                   />
 
                   {/* Live Global Search Dropdown */}
                   {searchFocused && globalQuery.trim().length > 0 && (
-                    <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                      <div className="border-b border-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <div className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                      <div className="border-b border-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
                         {t.topbar.searchResults}
                       </div>
                       {globalSearchMatches.length === 0 ? (
-                        <p className="px-4 py-3 text-xs text-slate-500">
+                        <p className="px-3 py-2.5 text-xs text-slate-500">
                           {t.topbar.noSearchResults}
                         </p>
                       ) : (
-                        <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                        <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
                           {globalSearchMatches.map((m) => (
                             <li key={m.id}>
                               <button
@@ -649,17 +649,17 @@ export default function App() {
                                   setActiveSection(m.section);
                                   setSearchFocused(false);
                                 }}
-                                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start hover:bg-emerald-50/70 dark:hover:bg-slate-800"
+                                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start hover:bg-emerald-50/70 dark:hover:bg-slate-800"
                               >
                                 <div className="min-w-0">
-                                  <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                  <p className="truncate text-xs font-medium text-slate-900 dark:text-slate-100">
                                     {m.title}
                                   </p>
-                                  <p className="truncate font-mono text-xs text-slate-500 dark:text-slate-400">
+                                  <p className="truncate font-mono text-[11px] text-slate-500 dark:text-slate-400">
                                     {m.subtitle}
                                   </p>
                                 </div>
-                                <span className="shrink-0 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                <span className="shrink-0 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                                   {m.typeLabel}
                                 </span>
                               </button>
@@ -673,24 +673,24 @@ export default function App() {
               </div>
 
               {/* Right: Scanner + Language Switcher + Dark Mode + Manager Login */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setScannerOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50 whitespace-nowrap shrink-0"
                 >
-                  <QrCode className="h-4 w-4" />
+                  <QrCode className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{t.topbar.scanBarcode}</span>
                 </button>
 
                 {/* Trilingual Switcher: EN / BN / AR */}
-                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
                   {(['en', 'bn', 'ar'] as LanguageCode[]).map((code) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         lang === code
                           ? 'bg-white text-emerald-800 shadow-xs dark:bg-slate-900 dark:text-emerald-300'
                           : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
@@ -705,10 +705,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setDark((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap shrink-0"
                   aria-label="Toggle dark mode"
                 >
-                  {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+                  {dark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
                   <span className="hidden md:inline">
                     {dark ? t.topbar.lightMode : t.topbar.darkMode}
                   </span>
@@ -719,7 +719,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap shrink-0"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>{t.topbar.managerActive}</span>
@@ -729,7 +729,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setLoginOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 whitespace-nowrap shrink-0"
                   >
                     <Lock className="h-3.5 w-3.5" />
                     <span>{t.topbar.managerLogin}</span>
@@ -740,13 +740,13 @@ export default function App() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <main className="flex-1 p-3 sm:p-4 lg:p-5">
             {loading ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((n) => (
                   <div
                     key={n}
-                    className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                    className="h-20 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
                   />
                 ))}
               </div>
@@ -754,7 +754,7 @@ export default function App() {
               <>
                 {/* 1. OVERVIEW SECTION */}
                 {activeSection === 'overview' && (
-                  <div className="space-y-8">
+                  <div className="space-y-5">
                     <SectionHeader
                       title={t.nav.overview}
                       printLabel={t.actions.printSection}
@@ -764,9 +764,9 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => openAddProduct()}
-                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
                           >
-                            <PackagePlus className="h-4 w-4" />
+                            <PackagePlus className="h-3.5 w-3.5" />
                             <span>{t.actions.addProduct}</span>
                           </button>
                           <button
@@ -777,9 +777,9 @@ export default function App() {
                                 setSaleModalOpen(true);
                               })
                             }
-                            className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap shrink-0"
                           >
-                            <ShoppingBag className="h-4 w-4" />
+                            <ShoppingBag className="h-3.5 w-3.5" />
                             <span>{t.actions.recordSale}</span>
                           </button>
                         </>
@@ -787,7 +787,7 @@ export default function App() {
                     />
 
                     {/* Colorful KPI Cards */}
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                       <MetricCard
                         color="emerald"
                         label={t.metrics.totalProducts}
@@ -840,8 +840,8 @@ export default function App() {
 
                     {/* Racks Quick Grid */}
                     <div>
-                      <div className="mb-4 flex items-center justify-between gap-4">
-                        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                      <div className="mb-3 flex items-center justify-between gap-4">
+                        <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
                           {t.nav.racks}
                         </h2>
                         <button
@@ -852,7 +852,7 @@ export default function App() {
                           {t.actions.viewAll}
                         </button>
                       </div>
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                         {store.racks.map((rack) => {
                           const palette = RACK_CARD_PALETTE[rack.color] || RACK_CARD_PALETTE.emerald;
                           const rackProducts = store.products.filter((p) => p.rackId === rack.id);
@@ -865,15 +865,15 @@ export default function App() {
                                 setSelectedRackId(rack.id);
                                 setActiveSection('products');
                               }}
-                              className={`rounded-2xl border p-4 text-start transition-transform hover:-translate-y-0.5 ${palette.bg} ${palette.border}`}
+                              className={`rounded-xl border p-3 text-start transition-transform hover:-translate-y-0.5 ${palette.bg} ${palette.border}`}
                             >
-                              <p className={`font-mono text-xs font-bold ${palette.accentText}`}>
+                              <p className={`font-mono text-[11px] font-bold ${palette.accentText}`}>
                                 {rack.code}
                               </p>
-                              <p className={`mt-1 line-clamp-1 font-display text-sm font-bold ${palette.titleText}`}>
+                              <p className={`mt-0.5 line-clamp-1 font-display text-[13px] font-bold ${palette.titleText}`}>
                                 {getLocalizedName(lang, rack)}
                               </p>
-                              <p className="mt-2 font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                              <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
                                 {rackProducts.length} {t.nav.products} · {units}/{rack.capacity}
                               </p>
                             </button>
@@ -883,10 +883,10 @@ export default function App() {
                     </div>
 
                     {/* Recent Daily Sales & Low Stock Split */}
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="mb-4 flex items-center justify-between">
-                          <h2 className="font-display text-base font-bold">{t.nav.sales}</h2>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="mb-2.5 flex items-center justify-between">
+                          <h2 className="font-display text-sm font-bold">{t.nav.sales}</h2>
                           <button
                             type="button"
                             onClick={() => setActiveSection('sales')}
@@ -897,10 +897,10 @@ export default function App() {
                         </div>
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
                           {store.sales.slice(0, 5).map((s) => (
-                            <div key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                            <div key={s.id} className="flex items-center justify-between gap-3 py-2 text-xs">
                               <div className="min-w-0">
                                 <p className="truncate font-medium">{s.productName}</p>
-                                <p className="font-mono text-xs text-slate-500">
+                                <p className="font-mono text-[11px] text-slate-500">
                                   {s.invoiceNo} · {s.quantity}x
                                 </p>
                               </div>
@@ -908,7 +908,7 @@ export default function App() {
                                 <p className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                   {formatCurrency(s.totalAmount)}
                                 </p>
-                                <p className="font-mono text-xs tabular-nums text-slate-500">
+                                <p className="font-mono text-[11px] tabular-nums text-slate-500">
                                   +{formatCurrency(s.profit)}
                                 </p>
                               </div>
@@ -917,9 +917,9 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="mb-4 flex items-center justify-between">
-                          <h2 className="font-display text-base font-bold">
+                      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="mb-2.5 flex items-center justify-between">
+                          <h2 className="font-display text-sm font-bold">
                             {t.metrics.lowStockItems}
                           </h2>
                           <button
@@ -937,12 +937,12 @@ export default function App() {
                             .map((p) => {
                               const status = getProductStockStatus(p);
                               return (
-                                <div key={p.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                                <div key={p.id} className="flex items-center justify-between gap-3 py-2 text-xs">
                                   <div className="min-w-0">
                                     <p className="truncate font-medium">
                                       {getLocalizedName(lang, p)}
                                     </p>
-                                    <p className="font-mono text-xs text-slate-500">
+                                    <p className="font-mono text-[11px] text-slate-500">
                                       {p.sku} · {rackMap.get(p.rackId)?.code}
                                     </p>
                                   </div>
@@ -950,7 +950,7 @@ export default function App() {
                                     <p className="font-mono text-xs font-bold tabular-nums text-rose-700 dark:text-rose-400">
                                       {p.stockQuantity} {p.unit}
                                     </p>
-                                    <p className="text-xs text-slate-500">{t.status[status]}</p>
+                                    <p className="text-[11px] text-slate-500">{t.status[status]}</p>
                                   </div>
                                 </div>
                               );
@@ -963,7 +963,7 @@ export default function App() {
 
                 {/* 2. PRODUCTS INVENTORY SECTION */}
                 {activeSection === 'products' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.products}
                       printLabel={t.actions.printSection}
@@ -972,21 +972,21 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => openAddProduct()}
-                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.addProduct}</span>
                         </button>
                       }
                     />
 
                     {/* Rack & Category Filter Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900">
+                      <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
                           onClick={() => setSelectedRackId('all')}
-                          className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                             selectedRackId === 'all'
                               ? 'bg-emerald-700 text-white'
                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -999,7 +999,7 @@ export default function App() {
                             key={r.id}
                             type="button"
                             onClick={() => setSelectedRackId(r.id)}
-                            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                               selectedRackId === r.id
                                 ? 'bg-emerald-700 text-white'
                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -1014,7 +1014,7 @@ export default function App() {
                         <select
                           value={selectedCategory}
                           onChange={(e) => setSelectedCategory(e.target.value)}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                         >
                           <option value="all">{t.actions.allCategories}</option>
                           {categories.map((cat) => (
@@ -1024,30 +1024,30 @@ export default function App() {
                           ))}
                         </select>
 
-                        <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                        <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
                           <button
                             type="button"
                             onClick={() => setProductViewMode('cards')}
-                            className={`rounded-lg p-1.5 ${
+                            className={`rounded-md p-1 ${
                               productViewMode === 'cards'
                                 ? 'bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-300'
                                 : 'text-slate-500'
                             }`}
                             aria-label="Card view"
                           >
-                            <LayoutGrid className="h-4 w-4" />
+                            <LayoutGrid className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setProductViewMode('table')}
-                            className={`rounded-lg p-1.5 ${
+                            className={`rounded-md p-1 ${
                               productViewMode === 'table'
                                 ? 'bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-300'
                                 : 'text-slate-500'
                             }`}
                             aria-label="Table view"
                           >
-                            <TableProperties className="h-4 w-4" />
+                            <TableProperties className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
@@ -1056,7 +1056,7 @@ export default function App() {
                     {filteredProducts.length === 0 ? (
                       <EmptyState message={t.empty.products} />
                     ) : productViewMode === 'cards' ? (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {filteredProducts.map((p) => {
                           const rack = rackMap.get(p.rackId);
                           const palette =
@@ -1066,12 +1066,12 @@ export default function App() {
                           return (
                             <div
                               key={p.id}
-                              className={`flex flex-col justify-between rounded-2xl border p-5 transition-colors ${palette.bg} ${palette.border}`}
+                              className={`flex flex-col justify-between rounded-xl border p-3.5 transition-colors ${palette.bg} ${palette.border}`}
                             >
                               <div>
-                                <div className="flex items-start justify-between gap-2 text-xs">
+                                <div className="flex items-start justify-between gap-2 text-[11px]">
                                   <span className={`font-mono font-bold ${palette.accentText}`}>
-                                    {p.sku} · {p.barcode}
+                                    {p.sku}
                                   </span>
                                   <span
                                     className={`font-semibold ${
@@ -1086,37 +1086,37 @@ export default function App() {
                                   </span>
                                 </div>
 
-                                <h3 className={`mt-2 font-display text-base font-bold ${palette.titleText}`}>
+                                <h3 className={`mt-1 line-clamp-1 font-display text-sm font-bold ${palette.titleText}`}>
                                   {getLocalizedName(lang, p)}
                                 </h3>
-                                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                                  {p.category} · {rack ? getLocalizedName(lang, rack) : '-'}
+                                <p className="mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-400">
+                                  {p.barcode} · {rack ? rack.code : '-'}
                                 </p>
 
-                                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-white/80 p-3 dark:bg-slate-900/80">
+                                <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-lg bg-white/80 p-2 dark:bg-slate-900/80">
                                   <div>
-                                    <p className="text-[11px] text-slate-500">{t.fields.buyPrice}</p>
-                                    <p className="font-mono text-sm font-bold tabular-nums">
+                                    <p className="text-[10px] text-slate-500">{t.fields.buyPrice}</p>
+                                    <p className="font-mono text-xs font-bold tabular-nums">
                                       {formatCurrency(p.buyPrice)}
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[11px] text-slate-500">{t.fields.sellPrice}</p>
-                                    <p className="font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                    <p className="text-[10px] text-slate-500">{t.fields.sellPrice}</p>
+                                    <p className="font-mono text-xs font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                       {formatCurrency(p.sellPrice)}
                                     </p>
                                   </div>
                                   <div>
-                                    <p className="text-[11px] text-slate-500">{t.fields.stock}</p>
-                                    <p className="font-mono text-sm font-bold tabular-nums">
+                                    <p className="text-[10px] text-slate-500">{t.fields.stock}</p>
+                                    <p className="font-mono text-xs font-bold tabular-nums">
                                       {p.stockQuantity} {p.unit}
                                     </p>
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/60">
-                                <div className="flex flex-wrap gap-1.5">
+                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/70 pt-2.5 dark:border-slate-700/60">
+                                <div className="flex flex-wrap gap-1">
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1125,7 +1125,7 @@ export default function App() {
                                         setSaleModalOpen(true);
                                       })
                                     }
-                                    className="rounded-lg bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                                    className="rounded-md bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800"
                                   >
                                     {t.actions.recordSale}
                                   </button>
@@ -1137,7 +1137,7 @@ export default function App() {
                                         setStockInModalOpen(true);
                                       })
                                     }
-                                    className="rounded-lg bg-sky-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-800"
+                                    className="rounded-md bg-sky-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-sky-800"
                                   >
                                     {t.actions.stockIn}
                                   </button>
@@ -1149,13 +1149,13 @@ export default function App() {
                                         setDamageModalOpen(true);
                                       })
                                     }
-                                    className="rounded-lg bg-rose-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
+                                    className="rounded-md bg-rose-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-800"
                                   >
                                     {t.actions.logDamage}
                                   </button>
                                 </div>
 
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-0.5">
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1165,18 +1165,18 @@ export default function App() {
                                         setProductModalOpen(true);
                                       })
                                     }
-                                    className="rounded-lg p-1.5 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                                    className="rounded-md p-1 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
                                     aria-label={t.actions.edit}
                                   >
-                                    <Edit3 className="h-4 w-4" />
+                                    <Edit3 className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteProduct(p)}
-                                    className="rounded-lg p-1.5 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                    className="rounded-md p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
                                     aria-label={t.actions.delete}
                                   >
-                                    <Trash2 className="h-4 w-4" />
+                                    <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1185,18 +1185,18 @@ export default function App() {
                         })}
                       </div>
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-                        <table className="w-full text-start text-sm">
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                        <table className="w-full text-start text-xs">
                           <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-                              <th className="px-4 py-3 text-start">{t.fields.sku}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.name}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.rack}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.buyPrice}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.sellPrice}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.stock}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.status}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.actions}</th>
+                            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                              <th className="px-3 py-2 text-start">{t.fields.sku}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.name}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.rack}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.buyPrice}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.sellPrice}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.stock}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.status}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.actions}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1205,27 +1205,27 @@ export default function App() {
                               const status = getProductStockStatus(p);
                               return (
                                 <tr key={p.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                                  <td className="px-4 py-3 font-mono text-xs">{p.sku}</td>
-                                  <td className="px-4 py-3 font-medium">
+                                  <td className="px-3 py-2 font-mono text-[11px]">{p.sku}</td>
+                                  <td className="px-3 py-2 font-medium">
                                     <p>{getLocalizedName(lang, p)}</p>
-                                    <p className="font-mono text-xs text-slate-500">{p.barcode}</p>
+                                    <p className="font-mono text-[11px] text-slate-500">{p.barcode}</p>
                                   </td>
-                                  <td className="px-4 py-3 text-xs">
+                                  <td className="px-3 py-2 text-[11px]">
                                     {rack ? getLocalizedName(lang, rack) : '-'}
                                   </td>
-                                  <td className="px-4 py-3 text-end font-mono tabular-nums">
+                                  <td className="px-3 py-2 text-end font-mono tabular-nums">
                                     {formatCurrency(p.buyPrice)}
                                   </td>
-                                  <td className="px-4 py-3 text-end font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                  <td className="px-3 py-2 text-end font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                                     {formatCurrency(p.sellPrice)}
                                   </td>
-                                  <td className="px-4 py-3 text-end font-mono tabular-nums">
+                                  <td className="px-3 py-2 text-end font-mono tabular-nums">
                                     {p.stockQuantity} {p.unit}
                                   </td>
-                                  <td className="px-4 py-3 text-xs font-semibold">
+                                  <td className="px-3 py-2 text-[11px] font-semibold">
                                     {t.status[status]}
                                   </td>
-                                  <td className="px-4 py-3 text-end">
+                                  <td className="px-3 py-2 text-end">
                                     <div className="inline-flex items-center gap-1">
                                       <button
                                         type="button"
@@ -1236,16 +1236,16 @@ export default function App() {
                                             setProductModalOpen(true);
                                           })
                                         }
-                                        className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        className="rounded-md p-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                                       >
-                                        <Edit3 className="h-4 w-4" />
+                                        <Edit3 className="h-3.5 w-3.5" />
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => handleDeleteProduct(p)}
-                                        className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                        className="rounded-md p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                                       >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="h-3.5 w-3.5" />
                                       </button>
                                     </div>
                                   </td>
@@ -1261,7 +1261,7 @@ export default function App() {
 
                 {/* 3. CUSTOM RACKS SECTION */}
                 {activeSection === 'racks' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.racks}
                       printLabel={t.actions.printSection}
@@ -1275,9 +1275,9 @@ export default function App() {
                               setRackModalOpen(true);
                             })
                           }
-                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.addRack}</span>
                         </button>
                       }
@@ -1286,7 +1286,7 @@ export default function App() {
                     {store.racks.length === 0 ? (
                       <EmptyState message={t.empty.racks} />
                     ) : (
-                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {store.racks.map((rack) => {
                           const palette =
                             RACK_CARD_PALETTE[rack.color] || RACK_CARD_PALETTE.emerald;
@@ -1303,14 +1303,14 @@ export default function App() {
                           return (
                             <div
                               key={rack.id}
-                              className={`flex flex-col justify-between rounded-2xl border p-5 ${palette.bg} ${palette.border}`}
+                              className={`flex flex-col justify-between rounded-xl border p-3.5 ${palette.bg} ${palette.border}`}
                             >
                               <div>
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className={`font-mono text-xs font-bold ${palette.accentText}`}>
+                                  <span className={`font-mono text-[11px] font-bold ${palette.accentText}`}>
                                     {rack.code} · {rack.location}
                                   </span>
-                                  <div className="flex items-center gap-1">
+                                  <div className="flex items-center gap-0.5">
                                     <button
                                       type="button"
                                       onClick={() =>
@@ -1319,43 +1319,43 @@ export default function App() {
                                           setRackModalOpen(true);
                                         })
                                       }
-                                      className="rounded-lg p-1.5 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                                      className="rounded-md p-1 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
                                       aria-label={t.actions.edit}
                                     >
-                                      <Edit3 className="h-4 w-4" />
+                                      <Edit3 className="h-3.5 w-3.5" />
                                     </button>
                                     {rackProducts.length === 0 && (
                                       <button
                                         type="button"
                                         onClick={() => handleDeleteRack(rack)}
-                                        className="rounded-lg p-1.5 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                        className="rounded-md p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
                                         aria-label={t.actions.delete}
                                       >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="h-3.5 w-3.5" />
                                       </button>
                                     )}
                                   </div>
                                 </div>
 
-                                <h3 className={`mt-2 font-display text-lg font-bold ${palette.titleText}`}>
+                                <h3 className={`mt-1.5 font-display text-sm font-bold ${palette.titleText}`}>
                                   {getLocalizedName(lang, rack)}
                                 </h3>
                                 {rack.notes && (
-                                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                                  <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-600 dark:text-slate-400">
                                     {rack.notes}
                                   </p>
                                 )}
 
-                                <div className="mt-4">
-                                  <div className="mb-1.5 flex items-center justify-between text-xs font-medium">
+                                <div className="mt-3">
+                                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium">
                                     <span>
                                       {rackProducts.length} {t.nav.products}
                                     </span>
                                     <span className="font-mono tabular-nums">
-                                      {totalUnits} / {rack.capacity} ({fillPct}%)
+                                      {totalUnits}/{rack.capacity} ({fillPct}%)
                                     </span>
                                   </div>
-                                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-900">
+                                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-900">
                                     <div
                                       className={`h-full rounded-full ${palette.swatch}`}
                                       style={{ width: `${fillPct}%` }}
@@ -1370,7 +1370,7 @@ export default function App() {
                                   setSelectedRackId(rack.id);
                                   setActiveSection('products');
                                 }}
-                                className={`mt-5 w-full rounded-xl py-2 text-xs font-semibold transition-colors ${palette.buttonBg}`}
+                                className={`mt-3 w-full rounded-lg py-1.5 text-[11px] font-semibold transition-colors ${palette.buttonBg}`}
                               >
                                 {t.nav.products} ({rackProducts.length})
                               </button>
@@ -1384,7 +1384,7 @@ export default function App() {
 
                 {/* 4. DAILY SALES SECTION */}
                 {activeSection === 'sales' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.sales}
                       printLabel={t.actions.printSection}
@@ -1398,15 +1398,15 @@ export default function App() {
                               setSaleModalOpen(true);
                             })
                           }
-                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.recordSale}</span>
                         </button>
                       }
                     />
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <MetricCard
                         color="emerald"
                         label={t.metrics.todaySales}
@@ -1430,39 +1430,39 @@ export default function App() {
                     {store.sales.length === 0 ? (
                       <EmptyState message={t.empty.sales} />
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-                        <table className="w-full text-start text-sm">
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                        <table className="w-full text-start text-xs">
                           <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-                              <th className="px-4 py-3 text-start">{t.fields.invoice}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.name}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.customer}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.quantity}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.total}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.profit}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.paymentMethod}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.date}</th>
+                            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                              <th className="px-3 py-2 text-start">{t.fields.invoice}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.name}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.customer}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.quantity}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.total}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.profit}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.paymentMethod}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.date}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {store.sales.map((s) => (
                               <tr key={s.id}>
-                                <td className="px-4 py-3 font-mono text-xs">{s.invoiceNo}</td>
-                                <td className="px-4 py-3 font-medium">{s.productName}</td>
-                                <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                                <td className="px-3 py-2 font-mono text-[11px]">{s.invoiceNo}</td>
+                                <td className="px-3 py-2 font-medium">{s.productName}</td>
+                                <td className="px-3 py-2 text-[11px] text-slate-600 dark:text-slate-400">
                                   {s.customerName || '-'}
                                 </td>
-                                <td className="px-4 py-3 text-end font-mono tabular-nums">
+                                <td className="px-3 py-2 text-end font-mono tabular-nums">
                                   {s.quantity}
                                 </td>
-                                <td className="px-4 py-3 text-end font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                <td className="px-3 py-2 text-end font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                   {formatCurrency(s.totalAmount)}
                                 </td>
-                                <td className="px-4 py-3 text-end font-mono tabular-nums">
+                                <td className="px-3 py-2 text-end font-mono tabular-nums">
                                   {formatCurrency(s.profit)}
                                 </td>
-                                <td className="px-4 py-3 text-xs">{t.payments[s.paymentMethod]}</td>
-                                <td className="px-4 py-3 font-mono text-xs tabular-nums text-slate-500">
+                                <td className="px-3 py-2 text-[11px]">{t.payments[s.paymentMethod]}</td>
+                                <td className="px-3 py-2 font-mono text-[11px] tabular-nums text-slate-500">
                                   {formatDateTime(s.soldAt, lang)}
                                 </td>
                               </tr>
@@ -1476,7 +1476,7 @@ export default function App() {
 
                 {/* 5. CUSTOM / SPECIAL SALES SECTION */}
                 {activeSection === 'customSales' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.customSales}
                       printLabel={t.actions.printSection}
@@ -1485,9 +1485,9 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => runProtected(() => setCustomSaleModalOpen(true))}
-                          className="inline-flex items-center gap-2 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.recordCustomSale}</span>
                         </button>
                       }
@@ -1496,13 +1496,13 @@ export default function App() {
                     {store.customSales.length === 0 ? (
                       <EmptyState message={t.empty.customSales} />
                     ) : (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                         {store.customSales.map((cs) => (
                           <div
                             key={cs.id}
-                            className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 dark:border-indigo-800/70 dark:bg-indigo-950/35"
+                            className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 dark:border-indigo-800/70 dark:bg-indigo-950/35"
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
                               <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
                                 {cs.referenceNo} · {t.saleTypes[cs.saleType]}
                               </span>
@@ -1510,28 +1510,28 @@ export default function App() {
                                 {formatDateTime(cs.soldAt, lang)}
                               </span>
                             </div>
-                            <h3 className="mt-2 font-display text-base font-bold text-indigo-950 dark:text-indigo-100">
+                            <h3 className="mt-1.5 font-display text-sm font-bold text-indigo-950 dark:text-indigo-100">
                               {cs.title}
                             </h3>
-                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                               {cs.customerName} — {cs.itemsSummary}
                             </p>
-                            <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-white/85 p-3 dark:bg-slate-900/80">
+                            <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-lg bg-white/85 p-2 dark:bg-slate-900/80">
                               <div>
-                                <p className="text-[11px] text-slate-500">{t.fields.grossAmount}</p>
-                                <p className="font-mono text-sm font-bold tabular-nums">
+                                <p className="text-[10px] text-slate-500">{t.fields.grossAmount}</p>
+                                <p className="font-mono text-xs font-bold tabular-nums">
                                   {formatCurrency(cs.grossAmount)}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[11px] text-slate-500">{t.fields.discount}</p>
-                                <p className="font-mono text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                                <p className="text-[10px] text-slate-500">{t.fields.discount}</p>
+                                <p className="font-mono text-xs font-bold tabular-nums text-amber-700 dark:text-amber-400">
                                   {formatCurrency(cs.discount)}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[11px] text-slate-500">{t.fields.netAmount}</p>
-                                <p className="font-mono text-sm font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
+                                <p className="text-[10px] text-slate-500">{t.fields.netAmount}</p>
+                                <p className="font-mono text-xs font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
                                   {formatCurrency(cs.netAmount)}
                                 </p>
                               </div>
@@ -1545,7 +1545,7 @@ export default function App() {
 
                 {/* 6. STOCK IN / PURCHASES SECTION */}
                 {activeSection === 'stockIn' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.stockIn}
                       printLabel={t.actions.printSection}
@@ -1559,9 +1559,9 @@ export default function App() {
                               setStockInModalOpen(true);
                             })
                           }
-                          className="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.stockIn}</span>
                         </button>
                       }
@@ -1570,35 +1570,35 @@ export default function App() {
                     {store.stockIns.length === 0 ? (
                       <EmptyState message={t.empty.stockIns} />
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-                        <table className="w-full text-start text-sm">
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                        <table className="w-full text-start text-xs">
                           <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-                              <th className="px-4 py-3 text-start">{t.fields.reference}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.name}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.supplier}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.quantity}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.unitCost}</th>
-                              <th className="px-4 py-3 text-end">{t.fields.total}</th>
-                              <th className="px-4 py-3 text-start">{t.fields.date}</th>
+                            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                              <th className="px-3 py-2 text-start">{t.fields.reference}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.name}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.supplier}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.quantity}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.unitCost}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.total}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.date}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {store.stockIns.map((si) => (
                               <tr key={si.id}>
-                                <td className="px-4 py-3 font-mono text-xs">{si.referenceNo}</td>
-                                <td className="px-4 py-3 font-medium">{si.productName}</td>
-                                <td className="px-4 py-3 text-xs">{si.supplierName}</td>
-                                <td className="px-4 py-3 text-end font-mono font-bold tabular-nums text-sky-700 dark:text-sky-400">
+                                <td className="px-3 py-2 font-mono text-[11px]">{si.referenceNo}</td>
+                                <td className="px-3 py-2 font-medium">{si.productName}</td>
+                                <td className="px-3 py-2 text-[11px]">{si.supplierName}</td>
+                                <td className="px-3 py-2 text-end font-mono font-bold tabular-nums text-sky-700 dark:text-sky-400">
                                   +{si.quantityAdded}
                                 </td>
-                                <td className="px-4 py-3 text-end font-mono tabular-nums">
+                                <td className="px-3 py-2 text-end font-mono tabular-nums">
                                   {formatCurrency(si.unitCost)}
                                 </td>
-                                <td className="px-4 py-3 text-end font-mono font-bold tabular-nums">
+                                <td className="px-3 py-2 text-end font-mono font-bold tabular-nums">
                                   {formatCurrency(si.totalCost)}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-xs tabular-nums text-slate-500">
+                                <td className="px-3 py-2 font-mono text-[11px] tabular-nums text-slate-500">
                                   {formatDateTime(si.receivedAt, lang)}
                                 </td>
                               </tr>
@@ -1612,7 +1612,7 @@ export default function App() {
 
                 {/* 7. DAMAGE & EXPIRY LOGS SECTION */}
                 {activeSection === 'damages' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.damages}
                       printLabel={t.actions.printSection}
@@ -1626,9 +1626,9 @@ export default function App() {
                               setDamageModalOpen(true);
                             })
                           }
-                          className="inline-flex items-center gap-2 rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 whitespace-nowrap shrink-0"
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                           <span>{t.actions.logDamage}</span>
                         </button>
                       }
@@ -1637,13 +1637,13 @@ export default function App() {
                     {store.damageLogs.length === 0 ? (
                       <EmptyState message={t.empty.damages} />
                     ) : (
-                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                         {store.damageLogs.map((d) => (
                           <div
                             key={d.id}
-                            className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-800/70 dark:bg-rose-950/35"
+                            className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 dark:border-rose-800/70 dark:bg-rose-950/35"
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
                               <span className="font-mono font-bold text-rose-700 dark:text-rose-300">
                                 {d.sku} · {t.reasons[d.reason]}
                               </span>
@@ -1651,17 +1651,17 @@ export default function App() {
                                 {formatDateTime(d.loggedAt, lang)}
                               </span>
                             </div>
-                            <h3 className="mt-1.5 font-display text-base font-bold text-rose-950 dark:text-rose-100">
+                            <h3 className="mt-1 font-display text-sm font-bold text-rose-950 dark:text-rose-100">
                               {d.productName}
                             </h3>
-                            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
                               {d.rackName} {d.notes ? `· ${d.notes}` : ''}
                             </p>
-                            <div className="mt-4 flex items-center justify-between rounded-xl bg-white/85 px-4 py-2.5 dark:bg-slate-900/80">
-                              <span className="font-mono text-sm font-semibold tabular-nums">
+                            <div className="mt-2.5 flex items-center justify-between rounded-lg bg-white/85 px-3 py-2 dark:bg-slate-900/80">
+                              <span className="font-mono text-xs font-semibold tabular-nums">
                                 {t.fields.quantity}: {d.quantity}
                               </span>
-                              <span className="font-mono text-sm font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                              <span className="font-mono text-xs font-bold tabular-nums text-rose-700 dark:text-rose-400">
                                 {t.fields.lossValue}: {formatCurrency(d.lossValue)}
                               </span>
                             </div>
@@ -1674,14 +1674,14 @@ export default function App() {
 
                 {/* 8. COMPREHENSIVE DAILY REPORT SECTION */}
                 {activeSection === 'reports' && (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.reports}
                       printLabel={t.actions.printSection}
                       onPrint={() => setPrintSection('reports')}
                     />
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                       <MetricCard
                         color="emerald"
                         label={t.metrics.todaySales}
@@ -1709,21 +1709,21 @@ export default function App() {
                     </div>
 
                     {/* Stock Valuation by Rack */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="mb-4 flex items-center gap-2">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                      <div className="mb-3 flex items-center gap-2">
                         <ClipboardList className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                        <h2 className="font-display text-base font-bold">{t.nav.racks}</h2>
+                        <h2 className="font-display text-sm font-bold">{t.nav.racks}</h2>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full text-start text-sm">
+                        <table className="w-full text-start text-xs">
                           <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-                              <th className="px-4 py-2.5 text-start">{t.fields.code}</th>
-                              <th className="px-4 py-2.5 text-start">{t.fields.rack}</th>
-                              <th className="px-4 py-2.5 text-end">{t.nav.products}</th>
-                              <th className="px-4 py-2.5 text-end">{t.metrics.totalUnits}</th>
-                              <th className="px-4 py-2.5 text-end">{t.metrics.inventoryCost}</th>
-                              <th className="px-4 py-2.5 text-end">{t.metrics.retailValue}</th>
+                            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                              <th className="px-3 py-2 text-start">{t.fields.code}</th>
+                              <th className="px-3 py-2 text-start">{t.fields.rack}</th>
+                              <th className="px-3 py-2 text-end">{t.nav.products}</th>
+                              <th className="px-3 py-2 text-end">{t.metrics.totalUnits}</th>
+                              <th className="px-3 py-2 text-end">{t.metrics.inventoryCost}</th>
+                              <th className="px-3 py-2 text-end">{t.metrics.retailValue}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1740,20 +1740,20 @@ export default function App() {
                               );
                               return (
                                 <tr key={r.id}>
-                                  <td className="px-4 py-2.5 font-mono text-xs">{r.code}</td>
-                                  <td className="px-4 py-2.5 font-medium">
+                                  <td className="px-3 py-2 font-mono text-[11px]">{r.code}</td>
+                                  <td className="px-3 py-2 font-medium">
                                     {getLocalizedName(lang, r)}
                                   </td>
-                                  <td className="px-4 py-2.5 text-end font-mono tabular-nums">
+                                  <td className="px-3 py-2 text-end font-mono tabular-nums">
                                     {prods.length}
                                   </td>
-                                  <td className="px-4 py-2.5 text-end font-mono tabular-nums">
+                                  <td className="px-3 py-2 text-end font-mono tabular-nums">
                                     {units}
                                   </td>
-                                  <td className="px-4 py-2.5 text-end font-mono tabular-nums">
+                                  <td className="px-3 py-2 text-end font-mono tabular-nums">
                                     {formatCurrency(cost)}
                                   </td>
-                                  <td className="px-4 py-2.5 text-end font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                                  <td className="px-3 py-2 text-end font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                     {formatCurrency(retail)}
                                   </td>
                                 </tr>
@@ -1770,8 +1770,8 @@ export default function App() {
           </main>
 
           {/* Clean Footer with Required Attribution */}
-          <footer className="border-t border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-            <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+          <footer className="border-t border-slate-200 bg-white px-5 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            <div className="flex flex-col items-center justify-between gap-1.5 sm:flex-row">
               <span>DHANSHIRI — {t.brandSubtitle}</span>
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 {t.developedBy}
@@ -1900,18 +1900,18 @@ function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <h1 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
         {title}
       </h1>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         {actions}
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
         >
-          <Printer className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+          <Printer className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
           <span>{printLabel}</span>
         </button>
       </div>
@@ -1932,19 +1932,19 @@ function MetricCard({
 }) {
   const palette = RACK_CARD_PALETTE[color];
   return (
-    <div className={`rounded-2xl border p-5 ${palette.bg} ${palette.border}`}>
-      <p className={`text-xs font-semibold ${palette.accentText}`}>{label}</p>
-      <p className={`mt-2 font-mono text-2xl font-bold tabular-nums ${palette.titleText}`}>
+    <div className={`rounded-xl border p-3.5 ${palette.bg} ${palette.border}`}>
+      <p className={`text-[11px] font-semibold ${palette.accentText}`}>{label}</p>
+      <p className={`mt-1 font-mono text-lg font-bold tabular-nums ${palette.titleText}`}>
         {value}
       </p>
-      <p className="mt-1 truncate text-xs text-slate-600 dark:text-slate-400">{sub}</p>
+      <p className="mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-400">{sub}</p>
     </div>
   );
 }
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
       {message}
     </div>
   );

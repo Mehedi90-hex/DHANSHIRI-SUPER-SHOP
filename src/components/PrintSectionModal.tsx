@@ -87,10 +87,10 @@ export function PrintSectionModal({
     >
       <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         {/* Modal Control Header */}
-        <div className="no-print flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
+        <div className="no-print flex items-center justify-between border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
+          <div className="flex items-center gap-2">
             <Printer className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-            <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
               {sectionTitleMap[section]}
             </span>
           </div>
@@ -98,7 +98,7 @@ export function PrintSectionModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 whitespace-nowrap shrink-0"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>{t.print.printNow}</span>
@@ -106,7 +106,7 @@ export function PrintSectionModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               aria-label={t.actions.close}
             >
               <X className="h-4 w-4" />
@@ -115,34 +115,34 @@ export function PrintSectionModal({
         </div>
 
         {/* Printable Sheet Body */}
-        <div className="overflow-y-auto bg-white p-6 sm:p-10 text-slate-900">
-          <div id="print-sheet" className="mx-auto max-w-3xl bg-white text-slate-900">
+        <div className="overflow-y-auto bg-white p-4 sm:p-5 text-slate-900">
+          <div id="print-sheet" className="mx-auto max-w-4xl bg-white text-slate-900">
             {/* Mandatory Centered Bismillah at Very Top */}
-            <div className="mb-4 text-center">
+            <div className="print-block mb-1 text-center">
               <p
                 dir="rtl"
-                className="font-arabic text-2xl sm:text-3xl font-bold tracking-normal text-emerald-900"
+                className="font-arabic text-lg sm:text-xl font-bold leading-tight tracking-normal text-emerald-900"
               >
                 {BISMILLAH}
               </p>
             </div>
 
             {/* Print Brand Header */}
-            <div className="mb-6 flex flex-col items-center justify-between gap-3 border-y border-emerald-200 py-4 sm:flex-row">
-              <div className="flex items-center gap-3">
-                <IslamicEmblem className="h-9 w-9 text-emerald-800" />
+            <div className="print-block mb-2.5 flex flex-row items-center justify-between gap-2 border-y border-emerald-200 py-1.5">
+              <div className="flex items-center gap-2">
+                <IslamicEmblem className="h-6 w-6 text-emerald-800" />
                 <div>
-                  <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">
+                  <h1 className="font-display text-sm font-bold leading-tight tracking-tight text-slate-900">
                     DHANSHIRI
                   </h1>
-                  <p className="text-xs text-slate-600">{t.print.reportTitle}</p>
+                  <p className="text-[10px] leading-tight text-slate-600">{t.print.reportTitle}</p>
                 </div>
               </div>
-              <div className="text-center sm:text-right">
-                <p className="text-sm font-semibold text-emerald-900">
+              <div className="text-right">
+                <p className="text-xs font-semibold leading-tight text-emerald-900">
                   {sectionTitleMap[section]}
                 </p>
-                <p className="text-xs tabular-nums text-slate-500">
+                <p className="text-[10px] leading-tight tabular-nums text-slate-500">
                   {t.print.generatedOn}: {formatDateTime(new Date().toISOString(), lang)}
                 </p>
               </div>
@@ -150,8 +150,8 @@ export function PrintSectionModal({
 
             {/* Section Content */}
             {(section === 'overview' || section === 'reports') && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="space-y-2.5">
+                <div className="print-block grid grid-cols-4 gap-1.5">
                   <PrintStat label={t.metrics.totalProducts} value={String(store.products.length)} />
                   <PrintStat label={t.metrics.activeRacks} value={String(store.racks.length)} />
                   <PrintStat label={t.metrics.inventoryCost} value={formatCurrency(totalCostValue)} />
@@ -166,13 +166,13 @@ export function PrintSectionModal({
                 </div>
 
                 <div>
-                  <h2 className="mb-2 text-sm font-bold text-slate-800">{t.nav.sales}</h2>
-                  <SalesPrintTable sales={todaySales} lang={lang} t={t} />
+                  <h2 className="mb-1 text-[11px] font-bold text-slate-800">{t.nav.sales}</h2>
+                  <SalesPrintTable sales={todaySales.slice(0, 10)} lang={lang} t={t} />
                 </div>
 
                 <div>
-                  <h2 className="mb-2 text-sm font-bold text-slate-800">{t.nav.damages}</h2>
-                  <DamagesPrintTable damages={store.damageLogs.slice(0, 10)} lang={lang} t={t} />
+                  <h2 className="mb-1 text-[11px] font-bold text-slate-800">{t.nav.damages}</h2>
+                  <DamagesPrintTable damages={store.damageLogs.slice(0, 6)} lang={lang} t={t} />
                 </div>
               </div>
             )}
@@ -205,7 +205,7 @@ export function PrintSectionModal({
             )}
 
             {/* Print Footer */}
-            <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500 sm:flex-row">
+            <div className="print-block mt-2.5 flex flex-row items-center justify-between gap-2 border-t border-slate-200 pt-1.5 text-[10px] text-slate-500">
               <span>DHANSHIRI — Super Shop Inventory Management System</span>
               <span className="font-medium text-slate-700">Developed by Pavel Hossain</span>
             </div>
@@ -218,9 +218,11 @@ export function PrintSectionModal({
 
 function PrintStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 font-mono text-base font-bold tabular-nums text-slate-900">{value}</p>
+    <div className="rounded border border-slate-200 bg-slate-50 px-2 py-1">
+      <p className="truncate text-[9px] leading-tight text-slate-500">{label}</p>
+      <p className="mt-0.5 font-mono text-[11px] font-bold leading-tight tabular-nums text-slate-900">
+        {value}
+      </p>
     </div>
   );
 }
@@ -237,16 +239,16 @@ function ProductsPrintTable({
   t: TranslationDictionary;
 }) {
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.sku}</th>
-          <th className="p-2">{t.fields.name}</th>
-          <th className="p-2">{t.fields.rack}</th>
-          <th className="p-2 text-right">{t.fields.buyPrice}</th>
-          <th className="p-2 text-right">{t.fields.sellPrice}</th>
-          <th className="p-2 text-right">{t.fields.stock}</th>
-          <th className="p-2">{t.fields.status}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.sku}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.name}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.rack}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.buyPrice}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.sellPrice}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.stock}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.status}</th>
         </tr>
       </thead>
       <tbody>
@@ -255,15 +257,21 @@ function ProductsPrintTable({
           const status = getProductStockStatus(p);
           return (
             <tr key={p.id} className="border-b border-slate-200">
-              <td className="p-2 font-mono">{p.sku}</td>
-              <td className="p-2 font-medium">{getLocalizedName(lang, p)}</td>
-              <td className="p-2">{rack ? getLocalizedName(lang, rack) : '-'}</td>
-              <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(p.buyPrice)}</td>
-              <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(p.sellPrice)}</td>
-              <td className="p-2 text-right font-mono tabular-nums">
+              <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{p.sku}</td>
+              <td className="px-1.5 py-0.5 font-medium">{getLocalizedName(lang, p)}</td>
+              <td className="px-1.5 py-0.5 whitespace-nowrap">
+                {rack ? getLocalizedName(lang, rack) : '-'}
+              </td>
+              <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+                {formatCurrency(p.buyPrice)}
+              </td>
+              <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+                {formatCurrency(p.sellPrice)}
+              </td>
+              <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
                 {p.stockQuantity} {p.unit}
               </td>
-              <td className="p-2">{t.status[status]}</td>
+              <td className="px-1.5 py-0.5 whitespace-nowrap">{t.status[status]}</td>
             </tr>
           );
         })}
@@ -284,14 +292,14 @@ function RacksPrintTable({
   t: TranslationDictionary;
 }) {
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.code}</th>
-          <th className="p-2">{t.fields.rack}</th>
-          <th className="p-2">{t.fields.location}</th>
-          <th className="p-2 text-right">{t.nav.products}</th>
-          <th className="p-2 text-right">{t.metrics.totalUnits}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.code}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.rack}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.location}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.nav.products}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.metrics.totalUnits}</th>
         </tr>
       </thead>
       <tbody>
@@ -300,11 +308,13 @@ function RacksPrintTable({
           const units = rackProds.reduce((s, p) => s + p.stockQuantity, 0);
           return (
             <tr key={r.id} className="border-b border-slate-200">
-              <td className="p-2 font-mono">{r.code}</td>
-              <td className="p-2 font-medium">{getLocalizedName(lang, r)}</td>
-              <td className="p-2">{r.location}</td>
-              <td className="p-2 text-right font-mono tabular-nums">{rackProds.length}</td>
-              <td className="p-2 text-right font-mono tabular-nums">
+              <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{r.code}</td>
+              <td className="px-1.5 py-0.5 font-medium">{getLocalizedName(lang, r)}</td>
+              <td className="px-1.5 py-0.5">{r.location}</td>
+              <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+                {rackProds.length}
+              </td>
+              <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
                 {units} / {r.capacity}
               </td>
             </tr>
@@ -327,35 +337,47 @@ function SalesPrintTable({
   const totalRev = sales.reduce((s, item) => s + item.totalAmount, 0);
   const totalProfit = sales.reduce((s, item) => s + item.profit, 0);
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.invoice}</th>
-          <th className="p-2">{t.fields.name}</th>
-          <th className="p-2 text-right">{t.fields.quantity}</th>
-          <th className="p-2 text-right">{t.fields.total}</th>
-          <th className="p-2 text-right">{t.fields.profit}</th>
-          <th className="p-2">{t.fields.date}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.invoice}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.name}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.quantity}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.total}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.profit}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.date}</th>
         </tr>
       </thead>
       <tbody>
         {sales.map((s) => (
           <tr key={s.id} className="border-b border-slate-200">
-            <td className="p-2 font-mono">{s.invoiceNo}</td>
-            <td className="p-2 font-medium">{s.productName}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{s.quantity}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(s.totalAmount)}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(s.profit)}</td>
-            <td className="p-2 tabular-nums">{formatDateTime(s.soldAt, lang)}</td>
+            <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{s.invoiceNo}</td>
+            <td className="px-1.5 py-0.5 font-medium">{s.productName}</td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {s.quantity}
+            </td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {formatCurrency(s.totalAmount)}
+            </td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {formatCurrency(s.profit)}
+            </td>
+            <td className="px-1.5 py-0.5 tabular-nums whitespace-nowrap">
+              {formatDateTime(s.soldAt, lang)}
+            </td>
           </tr>
         ))}
         <tr className="bg-slate-50 font-bold">
-          <td colSpan={3} className="p-2 text-right">
+          <td colSpan={3} className="px-1.5 py-1 text-right">
             {t.print.summaryTotal}
           </td>
-          <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(totalRev)}</td>
-          <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(totalProfit)}</td>
-          <td className="p-2" />
+          <td className="px-1.5 py-1 text-right font-mono tabular-nums whitespace-nowrap">
+            {formatCurrency(totalRev)}
+          </td>
+          <td className="px-1.5 py-1 text-right font-mono tabular-nums whitespace-nowrap">
+            {formatCurrency(totalProfit)}
+          </td>
+          <td className="px-1.5 py-1" />
         </tr>
       </tbody>
     </table>
@@ -373,32 +395,38 @@ function CustomSalesPrintTable({
 }) {
   const totalNet = customSales.reduce((s, c) => s + c.netAmount, 0);
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.reference}</th>
-          <th className="p-2">{t.fields.title}</th>
-          <th className="p-2">{t.fields.customer}</th>
-          <th className="p-2 text-right">{t.fields.netAmount}</th>
-          <th className="p-2">{t.fields.date}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.reference}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.title}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.customer}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.netAmount}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.date}</th>
         </tr>
       </thead>
       <tbody>
         {customSales.map((c) => (
           <tr key={c.id} className="border-b border-slate-200">
-            <td className="p-2 font-mono">{c.referenceNo}</td>
-            <td className="p-2 font-medium">{c.title}</td>
-            <td className="p-2">{c.customerName}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(c.netAmount)}</td>
-            <td className="p-2 tabular-nums">{formatDateTime(c.soldAt, lang)}</td>
+            <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{c.referenceNo}</td>
+            <td className="px-1.5 py-0.5 font-medium">{c.title}</td>
+            <td className="px-1.5 py-0.5">{c.customerName}</td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {formatCurrency(c.netAmount)}
+            </td>
+            <td className="px-1.5 py-0.5 tabular-nums whitespace-nowrap">
+              {formatDateTime(c.soldAt, lang)}
+            </td>
           </tr>
         ))}
         <tr className="bg-slate-50 font-bold">
-          <td colSpan={3} className="p-2 text-right">
+          <td colSpan={3} className="px-1.5 py-1 text-right">
             {t.print.summaryTotal}
           </td>
-          <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(totalNet)}</td>
-          <td className="p-2" />
+          <td className="px-1.5 py-1 text-right font-mono tabular-nums whitespace-nowrap">
+            {formatCurrency(totalNet)}
+          </td>
+          <td className="px-1.5 py-1" />
         </tr>
       </tbody>
     </table>
@@ -416,34 +444,42 @@ function StockInPrintTable({
 }) {
   const totalCost = stockIns.reduce((s, r) => s + r.totalCost, 0);
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.reference}</th>
-          <th className="p-2">{t.fields.name}</th>
-          <th className="p-2">{t.fields.supplier}</th>
-          <th className="p-2 text-right">{t.fields.quantity}</th>
-          <th className="p-2 text-right">{t.fields.total}</th>
-          <th className="p-2">{t.fields.date}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.reference}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.name}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.supplier}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.quantity}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.total}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.date}</th>
         </tr>
       </thead>
       <tbody>
         {stockIns.map((r) => (
           <tr key={r.id} className="border-b border-slate-200">
-            <td className="p-2 font-mono">{r.referenceNo}</td>
-            <td className="p-2 font-medium">{r.productName}</td>
-            <td className="p-2">{r.supplierName}</td>
-            <td className="p-2 text-right font-mono tabular-nums">+{r.quantityAdded}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(r.totalCost)}</td>
-            <td className="p-2 tabular-nums">{formatDateTime(r.receivedAt, lang)}</td>
+            <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{r.referenceNo}</td>
+            <td className="px-1.5 py-0.5 font-medium">{r.productName}</td>
+            <td className="px-1.5 py-0.5">{r.supplierName}</td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              +{r.quantityAdded}
+            </td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {formatCurrency(r.totalCost)}
+            </td>
+            <td className="px-1.5 py-0.5 tabular-nums whitespace-nowrap">
+              {formatDateTime(r.receivedAt, lang)}
+            </td>
           </tr>
         ))}
         <tr className="bg-slate-50 font-bold">
-          <td colSpan={4} className="p-2 text-right">
+          <td colSpan={4} className="px-1.5 py-1 text-right">
             {t.print.summaryTotal}
           </td>
-          <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(totalCost)}</td>
-          <td className="p-2" />
+          <td className="px-1.5 py-1 text-right font-mono tabular-nums whitespace-nowrap">
+            {formatCurrency(totalCost)}
+          </td>
+          <td className="px-1.5 py-1" />
         </tr>
       </tbody>
     </table>
@@ -461,34 +497,42 @@ function DamagesPrintTable({
 }) {
   const totalLoss = damages.reduce((s, d) => s + d.lossValue, 0);
   return (
-    <table className="w-full border-collapse text-left text-xs">
+    <table className="w-full border-collapse text-left text-[10px] leading-snug">
       <thead>
-        <tr className="border-b-2 border-slate-300 bg-slate-100 text-slate-700">
-          <th className="p-2">{t.fields.sku}</th>
-          <th className="p-2">{t.fields.name}</th>
-          <th className="p-2">{t.fields.reason}</th>
-          <th className="p-2 text-right">{t.fields.quantity}</th>
-          <th className="p-2 text-right">{t.fields.lossValue}</th>
-          <th className="p-2">{t.fields.date}</th>
+        <tr className="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th className="px-1.5 py-1 font-semibold">{t.fields.sku}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.name}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.reason}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.quantity}</th>
+          <th className="px-1.5 py-1 text-right font-semibold">{t.fields.lossValue}</th>
+          <th className="px-1.5 py-1 font-semibold">{t.fields.date}</th>
         </tr>
       </thead>
       <tbody>
         {damages.map((d) => (
           <tr key={d.id} className="border-b border-slate-200">
-            <td className="p-2 font-mono">{d.sku}</td>
-            <td className="p-2 font-medium">{d.productName}</td>
-            <td className="p-2">{t.reasons[d.reason]}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{d.quantity}</td>
-            <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(d.lossValue)}</td>
-            <td className="p-2 tabular-nums">{formatDateTime(d.loggedAt, lang)}</td>
+            <td className="px-1.5 py-0.5 font-mono whitespace-nowrap">{d.sku}</td>
+            <td className="px-1.5 py-0.5 font-medium">{d.productName}</td>
+            <td className="px-1.5 py-0.5 whitespace-nowrap">{t.reasons[d.reason]}</td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {d.quantity}
+            </td>
+            <td className="px-1.5 py-0.5 text-right font-mono tabular-nums whitespace-nowrap">
+              {formatCurrency(d.lossValue)}
+            </td>
+            <td className="px-1.5 py-0.5 tabular-nums whitespace-nowrap">
+              {formatDateTime(d.loggedAt, lang)}
+            </td>
           </tr>
         ))}
         <tr className="bg-slate-50 font-bold">
-          <td colSpan={4} className="p-2 text-right">
+          <td colSpan={4} className="px-1.5 py-1 text-right">
             {t.print.summaryTotal}
           </td>
-          <td className="p-2 text-right font-mono tabular-nums">{formatCurrency(totalLoss)}</td>
-          <td className="p-2" />
+          <td className="px-1.5 py-1 text-right font-mono tabular-nums whitespace-nowrap">
+            {formatCurrency(totalLoss)}
+          </td>
+          <td className="px-1.5 py-1" />
         </tr>
       </tbody>
     </table>

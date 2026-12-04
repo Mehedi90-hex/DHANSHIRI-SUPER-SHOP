@@ -23,8 +23,8 @@ const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'dhanshiri-store.json');
 
-const MANAGER_USER = process.env.MANAGER_USER || 'admin';
-const MANAGER_PASS = process.env.MANAGER_PASS || 'dhanshiri123';
+const MANAGER_USER = process.env.MANAGER_USER || 'Naim';
+const MANAGER_PASS = process.env.MANAGER_PASS || '2027';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'dhanshiri-local-dev-secret-2026';
 
 function todayIso(offsetDays = 0, hour = 10, minute = 15): string {

@@ -12,9 +12,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         User = get_user_model()
-        if not User.objects.filter(username="admin").exists():
-            User.objects.create_superuser("admin", "admin@dhanshiri.local", "dhanshiri123")
-            self.stdout.write(self.style.SUCCESS("Created manager account: admin / dhanshiri123"))
+        if not User.objects.filter(username="Naim").exists():
+            User.objects.create_superuser("Naim", "naim@dhanshiri.local", "2027")
+            self.stdout.write(self.style.SUCCESS("Created manager account."))
 
         racks_data = [
             ("R-01", "Rack 1 · Rice & Grains", "র‍্যাক ১ · চাল ও শস্য", "الرف ١ · الأرز والحبوب", "Aisle A", 300, "emerald"),

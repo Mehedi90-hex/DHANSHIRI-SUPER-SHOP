@@ -125,7 +125,6 @@ export interface TranslationDictionary {
     username: string;
     password: string;
     signIn: string;
-    demoHint: string;
     protectedNotice: string;
     invalidError: string;
   };
@@ -287,7 +286,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       username: 'Username',
       password: 'Password',
       signIn: 'Sign In',
-      demoHint: 'Local manager credentials: admin / dhanshiri123',
       protectedNotice: 'Manager login required to modify inventory.',
       invalidError: 'Invalid username or password.',
     },
@@ -447,7 +445,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       username: 'ইউজারনেম',
       password: 'পাসওয়ার্ড',
       signIn: 'প্রবেশ করুন',
-      demoHint: 'লোকাল লগইন: admin / dhanshiri123',
       protectedNotice: 'তথ্য পরিবর্তনের জন্য ম্যানেজার লগইন প্রয়োজন।',
       invalidError: 'ভুল ইউজারনেম বা পাসওয়ার্ড।',
     },
@@ -607,7 +604,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       username: 'اسم المستخدم',
       password: 'كلمة المرور',
       signIn: 'دخول',
-      demoHint: 'بيانات الدخول المحلية: admin / dhanshiri123',
       protectedNotice: 'يتطلب صلاحية المدير لإجراء التعديلات.',
       invalidError: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
     },

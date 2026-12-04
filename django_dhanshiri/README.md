@@ -16,5 +16,5 @@ python manage.py runserver 127.0.0.1:8000
 ```
 
 - Open Entry URL: `http://127.0.0.1:8000/`
-- Default Manager Credentials: `admin` / `dhanshiri123`
+- Manager Access: Use the seeded manager account or `python manage.py createsuperuser`
 - PostgreSQL Support: Set `DB_ENGINE=postgres` along with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and `POSTGRES_PORT` environment variables.
