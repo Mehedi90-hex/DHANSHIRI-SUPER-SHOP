@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="{{ ui_lang }}" dir="{{ ui_dir }}" class="{% if ui_dark %}dark{% endif %}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ t.brand_name }} — {{ t.brand_subtitle }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'DM Sans', 'Cairo', 'Noto Sans Bengali', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Outfit', 'Cairo', 'Noto Sans Bengali', sans-serif; }
+    .font-arabic { font-family: 'Amiri', 'Cairo', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <div class="flex min-h-screen">
+    <aside class="no-print hidden w-64 shrink-0 flex-col border-e border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:flex">
+      <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white font-bold">۞</div>
+        <div>
+          <p class="font-display text-lg font-bold text-emerald-900 dark:text-emerald-300">{{ t.brand_name }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{{ t.brand_subtitle }}</p>
+        </div>
+      </div>
+      <nav class="flex-1 space-y-1 p-3 text-sm font-medium">
+        <a href="{% url 'inventory:dashboard' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'overview' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.overview }}</a>
+        <a href="{% url 'inventory:products' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'products' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.products }}</a>
+        <a href="{% url 'inventory:racks' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'racks' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.racks }}</a>
+        <a href="{% url 'inventory:sales' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'sales' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.sales }}</a>
+        <a href="{% url 'inventory:custom_sales' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'custom_sales' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.custom_sales }}</a>
+        <a href="{% url 'inventory:stock_in' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'stock_in' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.stock_in }}</a>
+        <a href="{% url 'inventory:damages' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'damages' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.damages }}</a>
+        <a href="{% url 'inventory:reports' %}" class="block rounded-xl px-3.5 py-2.5 {% if active_section == 'reports' %}bg-emerald-700 text-white{% else %}hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">{{ t.reports }}</a>
+      </nav>
+      <div class="border-t border-slate-200 px-5 py-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <p class="font-semibold text-slate-700 dark:text-slate-200">DHANSHIRI</p>
+        <p>{{ t.developed_by }}</p>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative max-w-md flex-1">
+            <input id="global-search-input" type="search" placeholder="{{ t.search_placeholder }}"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <div id="global-search-results" class="hidden absolute inset-x-0 top-full mt-2 rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 z-50"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openScannerModal()" class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
+              {{ t.scan_barcode }}
+            </button>
+
+            <div class="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+              <a href="{% url 'inventory:set_language' 'en' %}" class="rounded-lg px-2.5 py-1.5 {% if ui_lang == 'en' %}bg-white text-emerald-800 dark:bg-slate-900 dark:text-emerald-300{% endif %}">EN</a>
+              <a href="{% url 'inventory:set_language' 'bn' %}" class="rounded-lg px-2.5 py-1.5 {% if ui_lang == 'bn' %}bg-white text-emerald-800 dark:bg-slate-900 dark:text-emerald-300{% endif %}">বাংলা</a>
+              <a href="{% url 'inventory:set_language' 'ar' %}" class="rounded-lg px-2.5 py-1.5 {% if ui_lang == 'ar' %}bg-white text-emerald-800 dark:bg-slate-900 dark:text-emerald-300{% endif %}">العربية</a>
+            </div>
+
+            <a href="{% url 'inventory:toggle_theme' %}" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+              {% if ui_dark %}☀{% else %}☾{% endif %}
+            </a>
+
+            {% if user.is_authenticated %}
+              <a href="{% url 'inventory:manager_logout' %}" class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white">
+                {{ user.username }} · {{ t.manager_logout }}
+              </a>
+            {% else %}
+              <a href="{% url 'inventory:manager_login' %}" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white dark:bg-emerald-700">
+                {{ t.manager_login }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="no-print border-t border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+        <div class="flex flex-col items-center justify-between gap-2 sm:flex-row">
+          <span>DHANSHIRI — {{ t.brand_subtitle }}</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-200">{{ t.developed_by }}</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Barcode Scanner Modal -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-display text-lg font-bold">{{ t.scan_barcode }}</h3>
+        <button type="button" onclick="closeScannerModal()" class="text-sm font-semibold text-slate-500">✕</button>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <input id="barcode-lookup-input" type="text" placeholder="Scan USB barcode or type SKU/Barcode..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-950" />
+        <button type="button" onclick="lookupBarcode()" class="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">Lookup</button>
+      </div>
+      <div id="barcode-result" class="mt-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('global-search-input');
+    const searchResults = document.getElementById('global-search-results');
+    if (searchInput) {
+      searchInput.addEventListener('input', async (e) => {
+        const q = e.target.value.trim();
+        if (!q) { searchResults.classList.add('hidden'); return; }
+        const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (!data.results.length) {
+          searchResults.innerHTML = '<p class="p-3 text-xs text-slate-500">No results</p>';
+        } else {
+          searchResults.innerHTML = data.results.map(r =>
+            `<a href="${r.url}" class="block px-4 py-2.5 hover:bg-emerald-50 dark:hover:bg-slate-800 border-b border-slate-100 dark:border-slate-800">
+              <p class="text-sm font-semibold">${r.title}</p>
+              <p class="text-xs font-mono text-slate-500">${r.type} · ${r.subtitle}</p>
+            </a>`
+          ).join('');
+        }
+        searchResults.classList.remove('hidden');
+      });
+    }
+
+    function openScannerModal() {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      document.getElementById('barcode-lookup-input').focus();
+    }
+    function closeScannerModal() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+    async function lookupBarcode() {
+      const code = document.getElementById('barcode-lookup-input').value.trim();
+      const box = document.getElementById('barcode-result');
+      if (!code) return;
+      const res = await fetch(`/api/barcode/?code=${encodeURIComponent(code)}`);
+      if (!res.ok) {
+        box.innerHTML = `<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
+          <p class="font-semibold">Barcode not found: ${code}</p>
+          <a href="/products/create/?barcode=${encodeURIComponent(code)}" class="mt-3 inline-block rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white">Add New Product</a>
+        </div>`;
+        return;
+      }
+      const { product: p } = await res.json();
+      box.innerHTML = `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
+        <p class="font-mono text-xs text-emerald-700">${p.sku} · ${p.barcode}</p>
+        <p class="mt-1 font-bold text-base">${p.name}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">${p.rack} · Stock: ${p.stock_quantity} ${p.unit} · Sell: ৳${p.sell_price}</p>
+        <div class="mt-3 flex gap-2">
+          <a href="/sales/create/?product=${p.id}" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">Quick Sale</a>
+          <a href="/stock-in/create/?product=${p.id}" class="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white">Stock In</a>
+          <a href="/damages/create/?product=${p.id}" class="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white">Log Damage</a>
+        </div>
+      </div>`;
+    }
+  </script>
+</body>
+</html>

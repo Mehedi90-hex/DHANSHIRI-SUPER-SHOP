@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="font-display text-2xl font-bold">{{ t.overview }}</h1>
+    <div class="flex gap-2">
+      <a href="{% url 'inventory:product_create' %}" class="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">{{ t.add_product }}</a>
+      <a href="{% url 'inventory:sale_create' %}" class="rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white">{{ t.record_sale }}</a>
+      <a href="{% url 'inventory:print_section' 'overview' %}" target="_blank" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900">{{ t.print_section }}</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5 dark:border-emerald-800 dark:bg-emerald-950/35">
+      <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{{ t.total_products }}</p>
+      <p class="mt-2 font-mono text-2xl font-bold">{{ metrics.total_products }}</p>
+    </div>
+    <div class="rounded-2xl border border-sky-200 bg-sky-50/80 p-5 dark:border-sky-800 dark:bg-sky-950/35">
+      <p class="text-xs font-semibold text-sky-700 dark:text-sky-300">{{ t.stock_cost }}</p>
+      <p class="mt-2 font-mono text-2xl font-bold">৳{{ metrics.inventory_cost|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 dark:border-amber-800 dark:bg-amber-950/35">
+      <p class="text-xs font-semibold text-amber-800 dark:text-amber-300">{{ t.today_sales }}</p>
+      <p class="mt-2 font-mono text-2xl font-bold">৳{{ metrics.today_sales|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-2xl border border-rose-200 bg-rose-50/80 p-5 dark:border-rose-800 dark:bg-rose-950/35">
+      <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">{{ t.damage_loss }}</p>
+      <p class="mt-2 font-mono text-2xl font-bold">৳{{ metrics.damage_loss|floatformat:2 }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    {% for r in racks %}
+      <a href="{% url 'inventory:products' %}?rack={{ r.id }}" class="rounded-2xl border border-slate-200 bg-white p-4 hover:border-emerald-500 dark:border-slate-800 dark:bg-slate-900">
+        <p class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ r.code }}</p>
+        <p class="mt-1 font-display text-sm font-bold">{{ r.name }}</p>
+        <p class="mt-2 font-mono text-xs text-slate-500">{{ r.products.count }} items · {{ r.total_units }}/{{ r.capacity }}</p>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

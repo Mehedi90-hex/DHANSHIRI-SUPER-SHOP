@@ -1,0 +1,6 @@
+{
+  "name": "DHANSHIRI — Super Shop Inventory System",
+  "description": "Complete bilingual and Arabic-mode Super Shop Inventory Management System with custom racks, barcode scanning, daily tracking, and section-specific Bismillah printing. Developed by Pavel Hossain.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
