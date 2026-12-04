@@ -118,13 +118,15 @@ export function PrintSectionModal({
         <div className="overflow-y-auto bg-white p-4 sm:p-5 text-slate-900">
           <div id="print-sheet" className="mx-auto max-w-4xl bg-white text-slate-900">
             {/* Mandatory Centered Bismillah at Very Top */}
-            <div className="print-block mb-1 text-center">
-              <p
-                dir="rtl"
-                className="font-arabic text-lg sm:text-xl font-bold leading-tight tracking-normal text-emerald-900"
-              >
-                {BISMILLAH}
-              </p>
+            <div className="print-block mb-1.5 text-center">
+              <div className="inline-block rounded border border-emerald-700/60 bg-emerald-50/40 px-4 py-0.5">
+                <p
+                  dir="rtl"
+                  className="font-arabic text-xs sm:text-sm font-bold leading-tight tracking-normal text-emerald-900"
+                >
+                  {BISMILLAH}
+                </p>
+              </div>
             </div>
 
             {/* Print Brand Header */}

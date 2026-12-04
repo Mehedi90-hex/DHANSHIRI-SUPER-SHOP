@@ -46,6 +46,10 @@ export interface TranslationDictionary {
     allCategories: string;
     viewAll: string;
     lookup: string;
+    history: string;
+    hideHistory: string;
+    backupData: string;
+    searchSection: string;
   };
   metrics: {
     totalProducts: string;
@@ -160,6 +164,40 @@ export interface TranslationDictionary {
     card: string;
     mobile: string;
   };
+  history: {
+    title: string;
+    empty: string;
+    actor: string;
+    actions: {
+      create: string;
+      edit: string;
+      delete: string;
+      backup: string;
+      restore: string;
+      clear: string;
+    };
+  };
+  backup: {
+    modalTitle: string;
+    exportTitle: string;
+    exportDesc: string;
+    downloadBtn: string;
+    restoreTitle: string;
+    restoreDesc: string;
+    selectFileBtn: string;
+    clearTitle: string;
+    clearDesc: string;
+    clearBtn: string;
+    clearConfirmBtn: string;
+    clearWarning: string;
+    invalidFile: string;
+    restoreSuccess: string;
+    clearSuccess: string;
+  };
+  confirm: {
+    deleteTitle: string;
+    deleteDesc: string;
+  };
 }
 
 export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
@@ -207,6 +245,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       allCategories: 'All Categories',
       viewAll: 'View All',
       lookup: 'Lookup',
+      history: 'History',
+      hideHistory: 'Hide History',
+      backupData: 'Backup & Data',
+      searchSection: 'Search in this section...',
     },
     metrics: {
       totalProducts: 'Total Products',
@@ -321,6 +363,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       card: 'Card',
       mobile: 'Mobile Banking',
     },
+    history: {
+      title: 'Section Activity History',
+      empty: 'No recorded activity for this section yet.',
+      actor: 'By',
+      actions: {
+        create: 'Added',
+        edit: 'Edited',
+        delete: 'Deleted',
+        backup: 'Backup',
+        restore: 'Restored',
+        clear: 'Cleared',
+      },
+    },
+    backup: {
+      modalTitle: 'Site Backup & Data Control',
+      exportTitle: 'Download Site Backup',
+      exportDesc: 'Export all racks, products, sales, stock-ins, damages, and history as a JSON file.',
+      downloadBtn: 'Download Backup (.json)',
+      restoreTitle: 'Restore From Backup',
+      restoreDesc: 'Upload a previously saved DHANSHIRI backup file to restore all store records.',
+      selectFileBtn: 'Select Backup File (.json)',
+      clearTitle: 'Remove All Site Data',
+      clearDesc: 'Permanently delete all racks, products, sales, stock-ins, damage logs, and history at once.',
+      clearBtn: 'Remove All Data',
+      clearConfirmBtn: 'Confirm Remove Everything',
+      clearWarning: 'This removes every record immediately. Download a backup first if you want to keep a copy.',
+      invalidFile: 'Invalid backup JSON file.',
+      restoreSuccess: 'Site backup restored successfully.',
+      clearSuccess: 'All site data has been removed.',
+    },
+    confirm: {
+      deleteTitle: 'Confirm Delete',
+      deleteDesc: 'Are you sure you want to delete this record?',
+    },
   },
   bn: {
     brandName: 'ধানসিঁড়ি',
@@ -366,6 +442,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       allCategories: 'সকল ক্যাটাগরি',
       viewAll: 'সব দেখুন',
       lookup: 'খুঁজুন',
+      history: 'ইতিহাস',
+      hideHistory: 'ইতিহাস লুকান',
+      backupData: 'ব্যাকআপ ও ডেটা',
+      searchSection: 'এই সেকশনে খুঁজুন...',
     },
     metrics: {
       totalProducts: 'মোট পণ্য',
@@ -480,6 +560,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       card: 'কার্ড',
       mobile: 'মোবাইল ব্যাংকিং',
     },
+    history: {
+      title: 'সেকশন কার্যক্রমের ইতিহাস',
+      empty: 'এই সেকশনে এখনো কোনো ইতিহাস নথিভুক্ত হয়নি।',
+      actor: 'সম্পাদক',
+      actions: {
+        create: 'যোগ',
+        edit: 'সম্পাদনা',
+        delete: 'মুছে ফেলা',
+        backup: 'ব্যাকআপ',
+        restore: 'পুনরুদ্ধার',
+        clear: 'সব মুছে ফেলা',
+      },
+    },
+    backup: {
+      modalTitle: 'সাইট ব্যাকআপ ও ডেটা নিয়ন্ত্রণ',
+      exportTitle: 'সাইট ব্যাকআপ ডাউনলোড',
+      exportDesc: 'সকল র‍্যাক, পণ্য, বিক্রয়, স্টক-ইন, ক্ষতি এবং ইতিহাস JSON ফাইল হিসেবে সংরক্ষণ করুন।',
+      downloadBtn: 'ব্যাকআপ ডাউনলোড (.json)',
+      restoreTitle: 'ব্যাকআপ থেকে পুনরুদ্ধার',
+      restoreDesc: 'পূর্ববর্তী সংরক্ষিত DHANSHIRI ব্যাকআপ ফাইল আপলোড করে ডেটা ফিরিয়ে আনুন।',
+      selectFileBtn: 'ব্যাকআপ ফাইল নির্বাচন করুন (.json)',
+      clearTitle: 'সব ডেটা একবারে মুছে ফেলুন',
+      clearDesc: 'সকল র‍্যাক, পণ্য, বিক্রয়, স্টক-ইন, ক্ষতি ও ইতিহাস স্থায়ীভাবে মুছে ফেলুন।',
+      clearBtn: 'সব ডেটা মুছুন',
+      clearConfirmBtn: 'হ্যাঁ, সবকিছু মুছে ফেলুন',
+      clearWarning: 'এতে সাইটের সমস্ত তথ্য সাথে সাথে মুছে যাবে। প্রয়োজন হলে আগে ব্যাকআপ ডাউনলোড করুন।',
+      invalidFile: 'সঠিক ব্যাকআপ JSON ফাইল নয়।',
+      restoreSuccess: 'ব্যাকআপ সফলভাবে পুনরুদ্ধার হয়েছে।',
+      clearSuccess: 'সাইটের সকল ডেটা মুছে ফেলা হয়েছে।',
+    },
+    confirm: {
+      deleteTitle: 'মুছে ফেলা নিশ্চিত করুন',
+      deleteDesc: 'আপনি কি নিশ্চিতভাবে এই তথ্যটি মুছে ফেলতে চান?',
+    },
   },
   ar: {
     brandName: 'دانشيري',
@@ -525,6 +639,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       allCategories: 'جميع الفئات',
       viewAll: 'عرض الكل',
       lookup: 'بحث',
+      history: 'السجل',
+      hideHistory: 'إخفاء السجل',
+      backupData: 'النسخ الاحتياطي والبيانات',
+      searchSection: 'ابحث في هذا القسم...',
     },
     metrics: {
       totalProducts: 'إجمالي المنتجات',
@@ -638,6 +756,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       cash: 'نقدي',
       card: 'بطاقة',
       mobile: 'دفع إلكتروني',
+    },
+    history: {
+      title: 'سجل نشاط القسم',
+      empty: 'لا يوجد سجل نشاط لهذا القسم بعد.',
+      actor: 'بواسطة',
+      actions: {
+        create: 'إضافة',
+        edit: 'تعديل',
+        delete: 'حذف',
+        backup: 'نسخ احتياطي',
+        restore: 'استعادة',
+        clear: 'مسح الكل',
+      },
+    },
+    backup: {
+      modalTitle: 'النسخ الاحتياطي وإدارة البيانات',
+      exportTitle: 'تنزيل نسخة احتياطية للموقع',
+      exportDesc: 'تصدير جميع الأرفف والمنتجات والمبيعات والتوريد والتوالف والسجل كملف JSON.',
+      downloadBtn: 'تنزيل النسخة الاحتياطية (.json)',
+      restoreTitle: 'استعادة من نسخة احتياطية',
+      restoreDesc: 'ارفع ملف نسخ احتياطي محفوظ مسبقاً لاستعادة جميع بيانات المتجر.',
+      selectFileBtn: 'اختر ملف النسخة الاحتياطية (.json)',
+      clearTitle: 'حذف جميع بيانات الموقع دفعة واحدة',
+      clearDesc: 'حذف جميع الأرفف والمنتجات والمبيعات والتوريد والتوالف والسجل نهائياً.',
+      clearBtn: 'حذف جميع البيانات',
+      clearConfirmBtn: 'تأكيد حذف كل شيء',
+      clearWarning: 'سيؤدي هذا إلى مسح جميع السجلات فوراً. نزّل نسخة احتياطية أولاً إذا لزم الأمر.',
+      invalidFile: 'ملف النسخة الاحتياطية غير صالح.',
+      restoreSuccess: 'تمت استعادة النسخة الاحتياطية بنجاح.',
+      clearSuccess: 'تم حذف جميع بيانات الموقع.',
+    },
+    confirm: {
+      deleteTitle: 'تأكيد الحذف',
+      deleteDesc: 'هل أنت متأكد من حذف هذا السجل؟',
     },
   },
 };

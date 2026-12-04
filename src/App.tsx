@@ -3,7 +3,9 @@ import {
   Boxes,
   CheckCircle2,
   ClipboardList,
+  Database,
   Edit3,
+  History,
   Layers,
   LayoutDashboard,
   LayoutGrid,
@@ -29,6 +31,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { IslamicEmblem } from './components/IslamicEmblem';
 import {
+  BackupDataModal,
+  ConfirmDeleteModal,
   CustomSaleFormModal,
   DamageFormModal,
   LoginModal,
@@ -43,9 +47,12 @@ import type {
   AuthState,
   CustomSaleRecord,
   DamageLogRecord,
+  HistoryRecord,
   LanguageCode,
   Product,
   Rack,
+  SaleRecord,
+  StockInRecord,
   StoreSnapshot,
 } from './types/inventory';
 import {
@@ -69,6 +76,18 @@ const EMPTY_STORE: StoreSnapshot = {
   customSales: [],
   stockIns: [],
   damageLogs: [],
+  historyLogs: [],
+};
+
+const EMPTY_SECTION_QUERIES: Record<ActiveSection, string> = {
+  overview: '',
+  products: '',
+  racks: '',
+  sales: '',
+  customSales: '',
+  stockIn: '',
+  damages: '',
+  reports: '',
 };
 
 export default function App() {
@@ -91,17 +110,22 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<ActiveSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Filters
+  // Filters & Section Search / History
   const [selectedRackId, setSelectedRackId] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [productViewMode, setProductViewMode] = useState<'cards' | 'table'>('cards');
   const [globalQuery, setGlobalQuery] = useState('');
+  const [sectionQueries, setSectionQueries] = useState<Record<ActiveSection, string>>(
+    EMPTY_SECTION_QUERIES
+  );
+  const [historyOpenSection, setHistoryOpenSection] = useState<ActiveSection | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
 
   // Modals
   const [printSection, setPrintSection] = useState<PrintableSection | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
 
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -111,11 +135,23 @@ export default function App() {
   const [editingRack, setEditingRack] = useState<Rack | null>(null);
 
   const [saleModalOpen, setSaleModalOpen] = useState(false);
+  const [editingSale, setEditingSale] = useState<SaleRecord | null>(null);
   const [preselectedProduct, setPreselectedProduct] = useState<Product | null>(null);
 
   const [customSaleModalOpen, setCustomSaleModalOpen] = useState(false);
+  const [editingCustomSale, setEditingCustomSale] = useState<CustomSaleRecord | null>(null);
+
   const [stockInModalOpen, setStockInModalOpen] = useState(false);
+  const [editingStockIn, setEditingStockIn] = useState<StockInRecord | null>(null);
+
   const [damageModalOpen, setDamageModalOpen] = useState(false);
+  const [editingDamage, setEditingDamage] = useState<DamageLogRecord | null>(null);
+
+  const [confirmDelete, setConfirmDelete] = useState<{
+    label: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [pendingProtectedAction, setPendingProtectedAction] = useState<(() => void) | null>(null);
 
@@ -217,13 +253,21 @@ export default function App() {
     return null;
   };
 
-  const handleDeleteProduct = async (product: Product) => {
-    runProtected(async () => {
-      const res = await fetch(`/api/products/${product.id}`, {
-        method: 'DELETE',
-        headers: authHeaders(),
+  const handleDeleteProduct = (product: Product) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${product.sku} — ${getLocalizedName(lang, product)}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/products/${product.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) setActionError(data.error || 'Failed to delete product.');
+          else await loadBootstrap();
+        },
       });
-      if (res.ok) await loadBootstrap();
     });
   };
 
@@ -244,85 +288,235 @@ export default function App() {
     return null;
   };
 
-  const handleDeleteRack = async (rack: Rack) => {
-    runProtected(async () => {
-      const res = await fetch(`/api/racks/${rack.id}`, {
-        method: 'DELETE',
-        headers: authHeaders(),
+  const handleDeleteRack = (rack: Rack) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${rack.code} — ${getLocalizedName(lang, rack)}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/racks/${rack.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) {
+            setActionError(data.error || 'Failed to delete rack.');
+          } else {
+            if (selectedRackId === rack.id) setSelectedRackId('all');
+            await loadBootstrap();
+          }
+        },
       });
-      if (res.ok) {
-        if (selectedRackId === rack.id) setSelectedRackId('all');
-        await loadBootstrap();
-      }
     });
   };
 
-  const handleRecordSale = async (payload: {
-    productId: string;
-    quantity: number;
-    unitPrice: number;
-    discount: number;
-    paymentMethod: 'cash' | 'card' | 'mobile';
-    customerName: string;
-  }): Promise<string | null> => {
-    const res = await fetch('/api/sales', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(payload),
-    });
-    const data = (await res.json()) as { error?: string };
-    if (!res.ok) return data.error || 'Failed to record sale.';
-    await loadBootstrap();
-    return null;
-  };
-
-  const handleRecordCustomSale = async (
-    payload: Partial<CustomSaleRecord>
+  const handleSaveSale = async (
+    payload: {
+      productId: string;
+      quantity: number;
+      unitPrice: number;
+      discount: number;
+      paymentMethod: 'cash' | 'card' | 'mobile';
+      customerName: string;
+    },
+    existingId?: string
   ): Promise<string | null> => {
-    const res = await fetch('/api/custom-sales', {
-      method: 'POST',
+    const url = existingId ? `/api/sales/${existingId}` : '/api/sales';
+    const method = existingId ? 'PATCH' : 'POST';
+    const res = await fetch(url, {
+      method,
       headers: authHeaders(),
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as { error?: string };
-    if (!res.ok) return data.error || 'Failed to record custom sale.';
+    if (!res.ok) return data.error || 'Failed to save sale.';
     await loadBootstrap();
     return null;
   };
 
-  const handleReceiveStockIn = async (payload: {
-    productId: string;
-    supplierName: string;
-    quantityAdded: number;
-    unitCost: number;
-    batchNumber: string;
-    expiryDate: string;
-    notes: string;
-  }): Promise<string | null> => {
-    const res = await fetch('/api/stock-in', {
-      method: 'POST',
+  const handleDeleteSale = (sale: SaleRecord) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${sale.invoiceNo} — ${sale.productName}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/sales/${sale.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) setActionError(data.error || 'Failed to delete sale.');
+          else await loadBootstrap();
+        },
+      });
+    });
+  };
+
+  const handleSaveCustomSale = async (
+    payload: Partial<CustomSaleRecord>,
+    existingId?: string
+  ): Promise<string | null> => {
+    const url = existingId ? `/api/custom-sales/${existingId}` : '/api/custom-sales';
+    const method = existingId ? 'PATCH' : 'POST';
+    const res = await fetch(url, {
+      method,
       headers: authHeaders(),
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as { error?: string };
-    if (!res.ok) return data.error || 'Failed to receive stock.';
+    if (!res.ok) return data.error || 'Failed to save custom sale.';
     await loadBootstrap();
     return null;
   };
 
-  const handleLogDamage = async (payload: {
-    productId: string;
-    quantity: number;
-    reason: DamageLogRecord['reason'];
-    notes: string;
-  }): Promise<string | null> => {
-    const res = await fetch('/api/damages', {
+  const handleDeleteCustomSale = (cs: CustomSaleRecord) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${cs.referenceNo} — ${cs.title}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/custom-sales/${cs.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) setActionError(data.error || 'Failed to delete custom sale.');
+          else await loadBootstrap();
+        },
+      });
+    });
+  };
+
+  const handleSaveStockIn = async (
+    payload: {
+      productId: string;
+      supplierName: string;
+      quantityAdded: number;
+      unitCost: number;
+      batchNumber: string;
+      expiryDate: string;
+      notes: string;
+    },
+    existingId?: string
+  ): Promise<string | null> => {
+    const url = existingId ? `/api/stock-in/${existingId}` : '/api/stock-in';
+    const method = existingId ? 'PATCH' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return data.error || 'Failed to save stock-in record.';
+    await loadBootstrap();
+    return null;
+  };
+
+  const handleDeleteStockIn = (si: StockInRecord) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${si.referenceNo} — ${si.productName}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/stock-in/${si.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) setActionError(data.error || 'Failed to delete stock-in record.');
+          else await loadBootstrap();
+        },
+      });
+    });
+  };
+
+  const handleSaveDamage = async (
+    payload: {
+      productId: string;
+      quantity: number;
+      reason: DamageLogRecord['reason'];
+      notes: string;
+    },
+    existingId?: string
+  ): Promise<string | null> => {
+    const url = existingId ? `/api/damages/${existingId}` : '/api/damages';
+    const method = existingId ? 'PATCH' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return data.error || 'Failed to save damage log.';
+    await loadBootstrap();
+    return null;
+  };
+
+  const handleDeleteDamage = (d: DamageLogRecord) => {
+    runProtected(() => {
+      setConfirmDelete({
+        label: `${d.sku} — ${d.productName}`,
+        onConfirm: async () => {
+          const res = await fetch(`/api/damages/${d.id}`, {
+            method: 'DELETE',
+            headers: authHeaders(),
+          });
+          const data = (await res.json()) as { error?: string };
+          setConfirmDelete(null);
+          if (!res.ok) setActionError(data.error || 'Failed to delete damage log.');
+          else await loadBootstrap();
+        },
+      });
+    });
+  };
+
+  // Backup, Restore & Clear All Data handlers
+  const handleDownloadBackup = async (): Promise<string | null> => {
+    const res = await fetch('/api/backup', {
+      headers: authHeaders(),
+    });
+    if (!res.ok) {
+      const data = (await res.json()) as { error?: string };
+      return data.error || 'Failed to download backup.';
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `dhanshiri-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    await loadBootstrap();
+    return null;
+  };
+
+  const handleRestoreBackup = async (
+    payload: { store?: Partial<StoreSnapshot> } & Partial<StoreSnapshot>
+  ): Promise<string | null> => {
+    const res = await fetch('/api/backup/restore', {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as { error?: string };
-    if (!res.ok) return data.error || 'Failed to log damage.';
+    if (!res.ok) return data.error || 'Failed to restore backup.';
+    setSelectedRackId('all');
+    setSelectedCategory('all');
+    await loadBootstrap();
+    return null;
+  };
+
+  const handleClearAllData = async (): Promise<string | null> => {
+    const res = await fetch('/api/data/clear-all', {
+      method: 'POST',
+      headers: authHeaders(),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return data.error || 'Failed to remove all data.';
+    setSelectedRackId('all');
+    setSelectedCategory('all');
     await loadBootstrap();
     return null;
   };
@@ -338,8 +532,21 @@ export default function App() {
     return Array.from(set).sort();
   }, [store.products]);
 
+  const setSectionQuery = (section: ActiveSection, value: string) => {
+    setSectionQueries((prev) => ({ ...prev, [section]: value }));
+  };
+
+  const effectiveQueryFor = useCallback(
+    (section: ActiveSection) => {
+      const local = sectionQueries[section].trim().toLowerCase();
+      if (local) return local;
+      return globalQuery.trim().toLowerCase();
+    },
+    [sectionQueries, globalQuery]
+  );
+
   const filteredProducts = useMemo(() => {
-    const q = globalQuery.trim().toLowerCase();
+    const q = effectiveQueryFor('products');
     return store.products.filter((p) => {
       if (selectedRackId !== 'all' && p.rackId !== selectedRackId) return false;
       if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
@@ -350,10 +557,150 @@ export default function App() {
         (p.nameAr && p.nameAr.toLowerCase().includes(q)) ||
         p.sku.toLowerCase().includes(q) ||
         p.barcode.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
+        p.category.toLowerCase().includes(q) ||
+        (p.supplier && p.supplier.toLowerCase().includes(q))
       );
     });
-  }, [store.products, selectedRackId, selectedCategory, globalQuery]);
+  }, [store.products, selectedRackId, selectedCategory, effectiveQueryFor]);
+
+  const filteredRacks = useMemo(() => {
+    const q = effectiveQueryFor('racks');
+    if (!q) return store.racks;
+    return store.racks.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        (r.nameBn && r.nameBn.toLowerCase().includes(q)) ||
+        (r.nameAr && r.nameAr.toLowerCase().includes(q)) ||
+        r.code.toLowerCase().includes(q) ||
+        r.location.toLowerCase().includes(q) ||
+        (r.notes && r.notes.toLowerCase().includes(q))
+    );
+  }, [store.racks, effectiveQueryFor]);
+
+  const filteredSales = useMemo(() => {
+    const q = effectiveQueryFor('sales');
+    if (!q) return store.sales;
+    return store.sales.filter(
+      (s) =>
+        s.invoiceNo.toLowerCase().includes(q) ||
+        s.productName.toLowerCase().includes(q) ||
+        s.sku.toLowerCase().includes(q) ||
+        (s.customerName && s.customerName.toLowerCase().includes(q)) ||
+        s.paymentMethod.toLowerCase().includes(q)
+    );
+  }, [store.sales, effectiveQueryFor]);
+
+  const filteredCustomSales = useMemo(() => {
+    const q = effectiveQueryFor('customSales');
+    if (!q) return store.customSales;
+    return store.customSales.filter(
+      (cs) =>
+        cs.referenceNo.toLowerCase().includes(q) ||
+        cs.title.toLowerCase().includes(q) ||
+        cs.customerName.toLowerCase().includes(q) ||
+        cs.itemsSummary.toLowerCase().includes(q) ||
+        cs.saleType.toLowerCase().includes(q) ||
+        (cs.notes && cs.notes.toLowerCase().includes(q))
+    );
+  }, [store.customSales, effectiveQueryFor]);
+
+  const filteredStockIns = useMemo(() => {
+    const q = effectiveQueryFor('stockIn');
+    if (!q) return store.stockIns;
+    return store.stockIns.filter(
+      (si) =>
+        si.referenceNo.toLowerCase().includes(q) ||
+        si.productName.toLowerCase().includes(q) ||
+        si.sku.toLowerCase().includes(q) ||
+        si.supplierName.toLowerCase().includes(q) ||
+        (si.batchNumber && si.batchNumber.toLowerCase().includes(q)) ||
+        (si.notes && si.notes.toLowerCase().includes(q))
+    );
+  }, [store.stockIns, effectiveQueryFor]);
+
+  const filteredDamages = useMemo(() => {
+    const q = effectiveQueryFor('damages');
+    if (!q) return store.damageLogs;
+    return store.damageLogs.filter(
+      (d) =>
+        d.productName.toLowerCase().includes(q) ||
+        d.sku.toLowerCase().includes(q) ||
+        d.rackName.toLowerCase().includes(q) ||
+        d.reason.toLowerCase().includes(q) ||
+        (d.notes && d.notes.toLowerCase().includes(q))
+    );
+  }, [store.damageLogs, effectiveQueryFor]);
+
+  const filteredOverviewRacks = useMemo(() => {
+    const q = effectiveQueryFor('overview');
+    if (!q) return store.racks;
+    return store.racks.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        r.code.toLowerCase().includes(q) ||
+        r.location.toLowerCase().includes(q)
+    );
+  }, [store.racks, effectiveQueryFor]);
+
+  const filteredOverviewSales = useMemo(() => {
+    const q = effectiveQueryFor('overview');
+    const list = !q
+      ? store.sales
+      : store.sales.filter(
+          (s) =>
+            s.invoiceNo.toLowerCase().includes(q) ||
+            s.productName.toLowerCase().includes(q) ||
+            (s.customerName && s.customerName.toLowerCase().includes(q))
+        );
+    return list.slice(0, 5);
+  }, [store.sales, effectiveQueryFor]);
+
+  const filteredOverviewLowStock = useMemo(() => {
+    const q = effectiveQueryFor('overview');
+    return store.products
+      .filter((p) => getProductStockStatus(p) !== 'inStock')
+      .filter((p) => {
+        if (!q) return true;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.barcode.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 5);
+  }, [store.products, effectiveQueryFor]);
+
+  const filteredReportRacks = useMemo(() => {
+    const q = effectiveQueryFor('reports');
+    if (!q) return store.racks;
+    return store.racks.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        (r.nameBn && r.nameBn.toLowerCase().includes(q)) ||
+        (r.nameAr && r.nameAr.toLowerCase().includes(q)) ||
+        r.code.toLowerCase().includes(q) ||
+        r.location.toLowerCase().includes(q)
+    );
+  }, [store.racks, effectiveQueryFor]);
+
+  const getSectionHistory = useCallback(
+    (section: ActiveSection): HistoryRecord[] => {
+      const q = sectionQueries[section].trim().toLowerCase();
+      const base =
+        section === 'overview' || section === 'reports'
+          ? store.historyLogs
+          : store.historyLogs.filter((h) => h.section === section);
+      if (!q) return base;
+      return base.filter(
+        (h) =>
+          h.entityName.toLowerCase().includes(q) ||
+          h.details.toLowerCase().includes(q) ||
+          h.actor.toLowerCase().includes(q) ||
+          h.action.toLowerCase().includes(q)
+      );
+    },
+    [store.historyLogs, sectionQueries]
+  );
 
   const metrics = useMemo(() => {
     const totalProducts = store.products.length;
@@ -672,7 +1019,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right: Scanner + Language Switcher + Dark Mode + Manager Login */}
+              {/* Right: Scanner + Backup + Language Switcher + Dark Mode + Manager Login */}
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button
                   type="button"
@@ -681,6 +1028,15 @@ export default function App() {
                 >
                   <QrCode className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{t.topbar.scanBarcode}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => runProtected(() => setBackupModalOpen(true))}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-100 dark:border-sky-700/70 dark:bg-sky-950/50 dark:text-sky-200 dark:hover:bg-sky-900/50 whitespace-nowrap shrink-0"
+                >
+                  <Database className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{t.actions.backupData}</span>
                 </button>
 
                 {/* Trilingual Switcher: EN / BN / AR */}
@@ -741,6 +1097,19 @@ export default function App() {
 
           {/* Main Content */}
           <main className="flex-1 p-3 sm:p-4 lg:p-5">
+            {actionError && (
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
+                <span>{actionError}</span>
+                <button
+                  type="button"
+                  onClick={() => setActionError(null)}
+                  className="rounded p-0.5 hover:bg-rose-100 dark:hover:bg-rose-900"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             {loading ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((n) => (
@@ -754,7 +1123,7 @@ export default function App() {
               <>
                 {/* 1. OVERVIEW SECTION */}
                 {activeSection === 'overview' && (
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <SectionHeader
                       title={t.nav.overview}
                       printLabel={t.actions.printSection}
@@ -773,6 +1142,7 @@ export default function App() {
                             type="button"
                             onClick={() =>
                               runProtected(() => {
+                                setEditingSale(null);
                                 setPreselectedProduct(null);
                                 setSaleModalOpen(true);
                               })
@@ -785,6 +1155,26 @@ export default function App() {
                         </>
                       }
                     />
+
+                    <SectionToolbar
+                      query={sectionQueries.overview}
+                      onQueryChange={(val) => setSectionQuery('overview', val)}
+                      historyOpen={historyOpenSection === 'overview'}
+                      historyCount={getSectionHistory('overview').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'overview' ? null : 'overview'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'overview' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('overview')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
 
                     {/* Colorful KPI Cards */}
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -853,30 +1243,59 @@ export default function App() {
                         </button>
                       </div>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                        {store.racks.map((rack) => {
+                        {filteredOverviewRacks.map((rack) => {
                           const palette = RACK_CARD_PALETTE[rack.color] || RACK_CARD_PALETTE.emerald;
                           const rackProducts = store.products.filter((p) => p.rackId === rack.id);
                           const units = rackProducts.reduce((s, p) => s + p.stockQuantity, 0);
                           return (
-                            <button
+                            <div
                               key={rack.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedRackId(rack.id);
-                                setActiveSection('products');
-                              }}
-                              className={`rounded-xl border p-3 text-start transition-transform hover:-translate-y-0.5 ${palette.bg} ${palette.border}`}
+                              className={`rounded-xl border p-3 transition-transform hover:-translate-y-0.5 ${palette.bg} ${palette.border}`}
                             >
-                              <p className={`font-mono text-[11px] font-bold ${palette.accentText}`}>
-                                {rack.code}
-                              </p>
-                              <p className={`mt-0.5 line-clamp-1 font-display text-[13px] font-bold ${palette.titleText}`}>
-                                {getLocalizedName(lang, rack)}
-                              </p>
-                              <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
-                                {rackProducts.length} {t.nav.products} · {units}/{rack.capacity}
-                              </p>
-                            </button>
+                              <div className="flex items-center justify-between gap-1">
+                                <p className={`font-mono text-[11px] font-bold ${palette.accentText}`}>
+                                  {rack.code}
+                                </p>
+                                <div className="flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      runProtected(() => {
+                                        setEditingRack(rack);
+                                        setRackModalOpen(true);
+                                      })
+                                    }
+                                    className="rounded p-0.5 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                                    aria-label={t.actions.edit}
+                                  >
+                                    <Edit3 className="h-3 w-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteRack(rack)}
+                                    className="rounded p-0.5 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                    aria-label={t.actions.delete}
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedRackId(rack.id);
+                                  setActiveSection('products');
+                                }}
+                                className="mt-0.5 w-full text-start"
+                              >
+                                <p className={`line-clamp-1 font-display text-[13px] font-bold ${palette.titleText}`}>
+                                  {getLocalizedName(lang, rack)}
+                                </p>
+                                <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
+                                  {rackProducts.length} {t.nav.products} · {units}/{rack.capacity}
+                                </p>
+                              </button>
+                            </div>
                           );
                         })}
                       </div>
@@ -896,9 +1315,9 @@ export default function App() {
                           </button>
                         </div>
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {store.sales.slice(0, 5).map((s) => (
-                            <div key={s.id} className="flex items-center justify-between gap-3 py-2 text-xs">
-                              <div className="min-w-0">
+                          {filteredOverviewSales.map((s) => (
+                            <div key={s.id} className="flex items-center justify-between gap-2 py-2 text-xs">
+                              <div className="min-w-0 flex-1">
                                 <p className="truncate font-medium">{s.productName}</p>
                                 <p className="font-mono text-[11px] text-slate-500">
                                   {s.invoiceNo} · {s.quantity}x
@@ -911,6 +1330,30 @@ export default function App() {
                                 <p className="font-mono text-[11px] tabular-nums text-slate-500">
                                   +{formatCurrency(s.profit)}
                                 </p>
+                              </div>
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    runProtected(() => {
+                                      setEditingSale(s);
+                                      setPreselectedProduct(null);
+                                      setSaleModalOpen(true);
+                                    })
+                                  }
+                                  className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                  aria-label={t.actions.edit}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSale(s)}
+                                  className="rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                  aria-label={t.actions.delete}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
                               </div>
                             </div>
                           ))}
@@ -931,30 +1374,51 @@ export default function App() {
                           </button>
                         </div>
                         <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {store.products
-                            .filter((p) => getProductStockStatus(p) !== 'inStock')
-                            .slice(0, 5)
-                            .map((p) => {
-                              const status = getProductStockStatus(p);
-                              return (
-                                <div key={p.id} className="flex items-center justify-between gap-3 py-2 text-xs">
-                                  <div className="min-w-0">
-                                    <p className="truncate font-medium">
-                                      {getLocalizedName(lang, p)}
-                                    </p>
-                                    <p className="font-mono text-[11px] text-slate-500">
-                                      {p.sku} · {rackMap.get(p.rackId)?.code}
-                                    </p>
-                                  </div>
-                                  <div className="text-end shrink-0">
-                                    <p className="font-mono text-xs font-bold tabular-nums text-rose-700 dark:text-rose-400">
-                                      {p.stockQuantity} {p.unit}
-                                    </p>
-                                    <p className="text-[11px] text-slate-500">{t.status[status]}</p>
-                                  </div>
+                          {filteredOverviewLowStock.map((p) => {
+                            const status = getProductStockStatus(p);
+                            return (
+                              <div key={p.id} className="flex items-center justify-between gap-2 py-2 text-xs">
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate font-medium">
+                                    {getLocalizedName(lang, p)}
+                                  </p>
+                                  <p className="font-mono text-[11px] text-slate-500">
+                                    {p.sku} · {rackMap.get(p.rackId)?.code}
+                                  </p>
                                 </div>
-                              );
-                            })}
+                                <div className="text-end shrink-0">
+                                  <p className="font-mono text-xs font-bold tabular-nums text-rose-700 dark:text-rose-400">
+                                    {p.stockQuantity} {p.unit}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">{t.status[status]}</p>
+                                </div>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      runProtected(() => {
+                                        setEditingProduct(p);
+                                        setPrefillBarcode(undefined);
+                                        setProductModalOpen(true);
+                                      })
+                                    }
+                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    aria-label={t.actions.edit}
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteProduct(p)}
+                                    className="rounded p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                    aria-label={t.actions.delete}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -979,6 +1443,26 @@ export default function App() {
                         </button>
                       }
                     />
+
+                    <SectionToolbar
+                      query={sectionQueries.products}
+                      onQueryChange={(val) => setSectionQuery('products', val)}
+                      historyOpen={historyOpenSection === 'products'}
+                      historyCount={getSectionHistory('products').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'products' ? null : 'products'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'products' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('products')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
 
                     {/* Rack & Category Filter Bar */}
                     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900">
@@ -1121,6 +1605,7 @@ export default function App() {
                                     type="button"
                                     onClick={() =>
                                       runProtected(() => {
+                                        setEditingSale(null);
                                         setPreselectedProduct(p);
                                         setSaleModalOpen(true);
                                       })
@@ -1133,6 +1618,7 @@ export default function App() {
                                     type="button"
                                     onClick={() =>
                                       runProtected(() => {
+                                        setEditingStockIn(null);
                                         setPreselectedProduct(p);
                                         setStockInModalOpen(true);
                                       })
@@ -1145,6 +1631,7 @@ export default function App() {
                                     type="button"
                                     onClick={() =>
                                       runProtected(() => {
+                                        setEditingDamage(null);
                                         setPreselectedProduct(p);
                                         setDamageModalOpen(true);
                                       })
@@ -1283,11 +1770,31 @@ export default function App() {
                       }
                     />
 
-                    {store.racks.length === 0 ? (
+                    <SectionToolbar
+                      query={sectionQueries.racks}
+                      onQueryChange={(val) => setSectionQuery('racks', val)}
+                      historyOpen={historyOpenSection === 'racks'}
+                      historyCount={getSectionHistory('racks').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'racks' ? null : 'racks'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'racks' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('racks')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
+
+                    {filteredRacks.length === 0 ? (
                       <EmptyState message={t.empty.racks} />
                     ) : (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {store.racks.map((rack) => {
+                        {filteredRacks.map((rack) => {
                           const palette =
                             RACK_CARD_PALETTE[rack.color] || RACK_CARD_PALETTE.emerald;
                           const rackProducts = store.products.filter((p) => p.rackId === rack.id);
@@ -1324,16 +1831,14 @@ export default function App() {
                                     >
                                       <Edit3 className="h-3.5 w-3.5" />
                                     </button>
-                                    {rackProducts.length === 0 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteRack(rack)}
-                                        className="rounded-md p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
-                                        aria-label={t.actions.delete}
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </button>
-                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteRack(rack)}
+                                      className="rounded-md p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                      aria-label={t.actions.delete}
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
                                   </div>
                                 </div>
 
@@ -1394,6 +1899,7 @@ export default function App() {
                           type="button"
                           onClick={() =>
                             runProtected(() => {
+                              setEditingSale(null);
                               setPreselectedProduct(null);
                               setSaleModalOpen(true);
                             })
@@ -1405,6 +1911,26 @@ export default function App() {
                         </button>
                       }
                     />
+
+                    <SectionToolbar
+                      query={sectionQueries.sales}
+                      onQueryChange={(val) => setSectionQuery('sales', val)}
+                      historyOpen={historyOpenSection === 'sales'}
+                      historyCount={getSectionHistory('sales').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'sales' ? null : 'sales'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'sales' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('sales')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <MetricCard
@@ -1427,7 +1953,7 @@ export default function App() {
                       />
                     </div>
 
-                    {store.sales.length === 0 ? (
+                    {filteredSales.length === 0 ? (
                       <EmptyState message={t.empty.sales} />
                     ) : (
                       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -1442,11 +1968,12 @@ export default function App() {
                               <th className="px-3 py-2 text-end">{t.fields.profit}</th>
                               <th className="px-3 py-2 text-start">{t.fields.paymentMethod}</th>
                               <th className="px-3 py-2 text-start">{t.fields.date}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.actions}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {store.sales.map((s) => (
-                              <tr key={s.id}>
+                            {filteredSales.map((s) => (
+                              <tr key={s.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                                 <td className="px-3 py-2 font-mono text-[11px]">{s.invoiceNo}</td>
                                 <td className="px-3 py-2 font-medium">{s.productName}</td>
                                 <td className="px-3 py-2 text-[11px] text-slate-600 dark:text-slate-400">
@@ -1464,6 +1991,32 @@ export default function App() {
                                 <td className="px-3 py-2 text-[11px]">{t.payments[s.paymentMethod]}</td>
                                 <td className="px-3 py-2 font-mono text-[11px] tabular-nums text-slate-500">
                                   {formatDateTime(s.soldAt, lang)}
+                                </td>
+                                <td className="px-3 py-2 text-end">
+                                  <div className="inline-flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        runProtected(() => {
+                                          setEditingSale(s);
+                                          setPreselectedProduct(null);
+                                          setSaleModalOpen(true);
+                                        })
+                                      }
+                                      className="rounded-md p-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                      aria-label={t.actions.edit}
+                                    >
+                                      <Edit3 className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteSale(s)}
+                                      className="rounded-md p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                      aria-label={t.actions.delete}
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1484,7 +2037,12 @@ export default function App() {
                       actions={
                         <button
                           type="button"
-                          onClick={() => runProtected(() => setCustomSaleModalOpen(true))}
+                          onClick={() =>
+                            runProtected(() => {
+                              setEditingCustomSale(null);
+                              setCustomSaleModalOpen(true);
+                            })
+                          }
                           className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 whitespace-nowrap shrink-0"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -1493,11 +2051,33 @@ export default function App() {
                       }
                     />
 
-                    {store.customSales.length === 0 ? (
+                    <SectionToolbar
+                      query={sectionQueries.customSales}
+                      onQueryChange={(val) => setSectionQuery('customSales', val)}
+                      historyOpen={historyOpenSection === 'customSales'}
+                      historyCount={getSectionHistory('customSales').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) =>
+                          prev === 'customSales' ? null : 'customSales'
+                        )
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'customSales' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('customSales')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
+
+                    {filteredCustomSales.length === 0 ? (
                       <EmptyState message={t.empty.customSales} />
                     ) : (
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                        {store.customSales.map((cs) => (
+                        {filteredCustomSales.map((cs) => (
                           <div
                             key={cs.id}
                             className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 dark:border-indigo-800/70 dark:bg-indigo-950/35"
@@ -1506,9 +2086,32 @@ export default function App() {
                               <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
                                 {cs.referenceNo} · {t.saleTypes[cs.saleType]}
                               </span>
-                              <span className="font-mono tabular-nums text-slate-500">
-                                {formatDateTime(cs.soldAt, lang)}
-                              </span>
+                              <div className="flex items-center gap-1">
+                                <span className="font-mono tabular-nums text-slate-500">
+                                  {formatDateTime(cs.soldAt, lang)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    runProtected(() => {
+                                      setEditingCustomSale(cs);
+                                      setCustomSaleModalOpen(true);
+                                    })
+                                  }
+                                  className="rounded p-1 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                                  aria-label={t.actions.edit}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCustomSale(cs)}
+                                  className="rounded p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                  aria-label={t.actions.delete}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
                             <h3 className="mt-1.5 font-display text-sm font-bold text-indigo-950 dark:text-indigo-100">
                               {cs.title}
@@ -1555,6 +2158,7 @@ export default function App() {
                           type="button"
                           onClick={() =>
                             runProtected(() => {
+                              setEditingStockIn(null);
                               setPreselectedProduct(null);
                               setStockInModalOpen(true);
                             })
@@ -1567,7 +2171,27 @@ export default function App() {
                       }
                     />
 
-                    {store.stockIns.length === 0 ? (
+                    <SectionToolbar
+                      query={sectionQueries.stockIn}
+                      onQueryChange={(val) => setSectionQuery('stockIn', val)}
+                      historyOpen={historyOpenSection === 'stockIn'}
+                      historyCount={getSectionHistory('stockIn').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'stockIn' ? null : 'stockIn'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'stockIn' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('stockIn')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
+
+                    {filteredStockIns.length === 0 ? (
                       <EmptyState message={t.empty.stockIns} />
                     ) : (
                       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -1581,11 +2205,12 @@ export default function App() {
                               <th className="px-3 py-2 text-end">{t.fields.unitCost}</th>
                               <th className="px-3 py-2 text-end">{t.fields.total}</th>
                               <th className="px-3 py-2 text-start">{t.fields.date}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.actions}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {store.stockIns.map((si) => (
-                              <tr key={si.id}>
+                            {filteredStockIns.map((si) => (
+                              <tr key={si.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                                 <td className="px-3 py-2 font-mono text-[11px]">{si.referenceNo}</td>
                                 <td className="px-3 py-2 font-medium">{si.productName}</td>
                                 <td className="px-3 py-2 text-[11px]">{si.supplierName}</td>
@@ -1600,6 +2225,32 @@ export default function App() {
                                 </td>
                                 <td className="px-3 py-2 font-mono text-[11px] tabular-nums text-slate-500">
                                   {formatDateTime(si.receivedAt, lang)}
+                                </td>
+                                <td className="px-3 py-2 text-end">
+                                  <div className="inline-flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        runProtected(() => {
+                                          setEditingStockIn(si);
+                                          setPreselectedProduct(null);
+                                          setStockInModalOpen(true);
+                                        })
+                                      }
+                                      className="rounded-md p-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                      aria-label={t.actions.edit}
+                                    >
+                                      <Edit3 className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteStockIn(si)}
+                                      className="rounded-md p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                      aria-label={t.actions.delete}
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1622,6 +2273,7 @@ export default function App() {
                           type="button"
                           onClick={() =>
                             runProtected(() => {
+                              setEditingDamage(null);
                               setPreselectedProduct(null);
                               setDamageModalOpen(true);
                             })
@@ -1634,11 +2286,31 @@ export default function App() {
                       }
                     />
 
-                    {store.damageLogs.length === 0 ? (
+                    <SectionToolbar
+                      query={sectionQueries.damages}
+                      onQueryChange={(val) => setSectionQuery('damages', val)}
+                      historyOpen={historyOpenSection === 'damages'}
+                      historyCount={getSectionHistory('damages').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'damages' ? null : 'damages'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'damages' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('damages')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
+
+                    {filteredDamages.length === 0 ? (
                       <EmptyState message={t.empty.damages} />
                     ) : (
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                        {store.damageLogs.map((d) => (
+                        {filteredDamages.map((d) => (
                           <div
                             key={d.id}
                             className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 dark:border-rose-800/70 dark:bg-rose-950/35"
@@ -1647,9 +2319,33 @@ export default function App() {
                               <span className="font-mono font-bold text-rose-700 dark:text-rose-300">
                                 {d.sku} · {t.reasons[d.reason]}
                               </span>
-                              <span className="font-mono tabular-nums text-slate-500">
-                                {formatDateTime(d.loggedAt, lang)}
-                              </span>
+                              <div className="flex items-center gap-1">
+                                <span className="font-mono tabular-nums text-slate-500">
+                                  {formatDateTime(d.loggedAt, lang)}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    runProtected(() => {
+                                      setEditingDamage(d);
+                                      setPreselectedProduct(null);
+                                      setDamageModalOpen(true);
+                                    })
+                                  }
+                                  className="rounded p-1 text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800"
+                                  aria-label={t.actions.edit}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteDamage(d)}
+                                  className="rounded p-1 text-rose-600 hover:bg-white dark:text-rose-400 dark:hover:bg-slate-800"
+                                  aria-label={t.actions.delete}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
                             <h3 className="mt-1 font-display text-sm font-bold text-rose-950 dark:text-rose-100">
                               {d.productName}
@@ -1679,7 +2375,37 @@ export default function App() {
                       title={t.nav.reports}
                       printLabel={t.actions.printSection}
                       onPrint={() => setPrintSection('reports')}
+                      actions={
+                        <button
+                          type="button"
+                          onClick={() => runProtected(() => setBackupModalOpen(true))}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 whitespace-nowrap shrink-0"
+                        >
+                          <Database className="h-3.5 w-3.5" />
+                          <span>{t.actions.backupData}</span>
+                        </button>
+                      }
                     />
+
+                    <SectionToolbar
+                      query={sectionQueries.reports}
+                      onQueryChange={(val) => setSectionQuery('reports', val)}
+                      historyOpen={historyOpenSection === 'reports'}
+                      historyCount={getSectionHistory('reports').length}
+                      onToggleHistory={() =>
+                        setHistoryOpenSection((prev) => (prev === 'reports' ? null : 'reports'))
+                      }
+                      t={t}
+                    />
+
+                    {historyOpenSection === 'reports' && (
+                      <SectionHistoryPanel
+                        records={getSectionHistory('reports')}
+                        lang={lang}
+                        t={t}
+                        onClose={() => setHistoryOpenSection(null)}
+                      />
+                    )}
 
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                       <MetricCard
@@ -1724,10 +2450,11 @@ export default function App() {
                               <th className="px-3 py-2 text-end">{t.metrics.totalUnits}</th>
                               <th className="px-3 py-2 text-end">{t.metrics.inventoryCost}</th>
                               <th className="px-3 py-2 text-end">{t.metrics.retailValue}</th>
+                              <th className="px-3 py-2 text-end">{t.fields.actions}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {store.racks.map((r) => {
+                            {filteredReportRacks.map((r) => {
                               const prods = store.products.filter((p) => p.rackId === r.id);
                               const units = prods.reduce((s, p) => s + p.stockQuantity, 0);
                               const cost = prods.reduce(
@@ -1755,6 +2482,31 @@ export default function App() {
                                   </td>
                                   <td className="px-3 py-2 text-end font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                     {formatCurrency(retail)}
+                                  </td>
+                                  <td className="px-3 py-2 text-end">
+                                    <div className="inline-flex items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          runProtected(() => {
+                                            setEditingRack(r);
+                                            setRackModalOpen(true);
+                                          })
+                                        }
+                                        className="rounded-md p-1 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        aria-label={t.actions.edit}
+                                      >
+                                        <Edit3 className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteRack(r)}
+                                        className="rounded-md p-1 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                        aria-label={t.actions.delete}
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
                                   </td>
                                 </tr>
                               );
@@ -1800,18 +2552,21 @@ export default function App() {
         t={t}
         onQuickSale={(product) =>
           runProtected(() => {
+            setEditingSale(null);
             setPreselectedProduct(product);
             setSaleModalOpen(true);
           })
         }
         onQuickStockIn={(product) =>
           runProtected(() => {
+            setEditingStockIn(null);
             setPreselectedProduct(product);
             setStockInModalOpen(true);
           })
         }
         onQuickDamage={(product) =>
           runProtected(() => {
+            setEditingDamage(null);
             setPreselectedProduct(product);
             setDamageModalOpen(true);
           })
@@ -1827,6 +2582,23 @@ export default function App() {
         }}
         onLogin={handleLogin}
         t={t}
+      />
+
+      <BackupDataModal
+        open={backupModalOpen}
+        onClose={() => setBackupModalOpen(false)}
+        t={t}
+        onDownloadBackup={handleDownloadBackup}
+        onRestoreBackup={handleRestoreBackup}
+        onClearAllData={handleClearAllData}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(confirmDelete)}
+        itemLabel={confirmDelete?.label || ''}
+        t={t}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={() => confirmDelete?.onConfirm()}
       />
 
       <ProductFormModal
@@ -1850,40 +2622,160 @@ export default function App() {
 
       <SaleFormModal
         open={saleModalOpen}
-        onClose={() => setSaleModalOpen(false)}
+        onClose={() => {
+          setSaleModalOpen(false);
+          setEditingSale(null);
+        }}
         products={store.products}
         preselectedProduct={preselectedProduct}
+        initialSale={editingSale}
         lang={lang}
         t={t}
-        onSubmit={handleRecordSale}
+        onSubmit={handleSaveSale}
       />
 
       <CustomSaleFormModal
         open={customSaleModalOpen}
-        onClose={() => setCustomSaleModalOpen(false)}
+        onClose={() => {
+          setCustomSaleModalOpen(false);
+          setEditingCustomSale(null);
+        }}
+        initialCustomSale={editingCustomSale}
         t={t}
-        onSubmit={handleRecordCustomSale}
+        onSubmit={handleSaveCustomSale}
       />
 
       <StockInFormModal
         open={stockInModalOpen}
-        onClose={() => setStockInModalOpen(false)}
+        onClose={() => {
+          setStockInModalOpen(false);
+          setEditingStockIn(null);
+        }}
         products={store.products}
         preselectedProduct={preselectedProduct}
+        initialStockIn={editingStockIn}
         lang={lang}
         t={t}
-        onSubmit={handleReceiveStockIn}
+        onSubmit={handleSaveStockIn}
       />
 
       <DamageFormModal
         open={damageModalOpen}
-        onClose={() => setDamageModalOpen(false)}
+        onClose={() => {
+          setDamageModalOpen(false);
+          setEditingDamage(null);
+        }}
         products={store.products}
         preselectedProduct={preselectedProduct}
+        initialDamage={editingDamage}
         lang={lang}
         t={t}
-        onSubmit={handleLogDamage}
+        onSubmit={handleSaveDamage}
       />
+    </div>
+  );
+}
+
+function SectionToolbar({
+  query,
+  onQueryChange,
+  historyOpen,
+  historyCount,
+  onToggleHistory,
+  t,
+}: {
+  query: string;
+  onQueryChange: (val: string) => void;
+  historyOpen: boolean;
+  historyCount: number;
+  onToggleHistory: () => void;
+  t: (typeof TRANSLATIONS)['en'];
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative min-w-[200px] flex-1">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 rtl:right-2.5 rtl:left-auto" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder={t.actions.searchSection}
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 rtl:pr-8 rtl:pl-3"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={onToggleHistory}
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+          historyOpen
+            ? 'border-emerald-700 bg-emerald-700 text-white'
+            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+        }`}
+      >
+        <History className="h-3.5 w-3.5" />
+        <span>{historyOpen ? t.actions.hideHistory : t.actions.history}</span>
+        <span className="font-mono text-[11px] opacity-80">({historyCount})</span>
+      </button>
+    </div>
+  );
+}
+
+function SectionHistoryPanel({
+  records,
+  lang,
+  t,
+  onClose,
+}: {
+  records: HistoryRecord[];
+  lang: LanguageCode;
+  t: (typeof TRANSLATIONS)['en'];
+  onClose: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <History className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+          <h2 className="font-display text-xs font-bold text-slate-900 dark:text-slate-100">
+            {t.history.title}
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+          aria-label={t.actions.close}
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      {records.length === 0 ? (
+        <p className="py-2 text-xs text-slate-500 dark:text-slate-400">{t.history.empty}</p>
+      ) : (
+        <div className="max-h-56 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+          {records.map((h) => (
+            <div key={h.id} className="flex items-start justify-between gap-3 py-1.5 text-xs">
+              <div className="min-w-0">
+                <p className="font-medium text-slate-900 dark:text-slate-100">
+                  <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                    [{t.history.actions[h.action]}]
+                  </span>{' '}
+                  {h.entityName}
+                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">{h.details}</p>
+              </div>
+              <div className="shrink-0 text-end">
+                <p className="text-[10px] font-medium text-slate-600 dark:text-slate-300">
+                  {t.history.actor}: {h.actor}
+                </p>
+                <p className="font-mono text-[10px] tabular-nums text-slate-500">
+                  {formatDateTime(h.timestamp, lang)}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

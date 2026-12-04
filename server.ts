@@ -7,6 +7,9 @@ import { fileURLToPath } from 'url';
 import type {
   CustomSaleRecord,
   DamageLogRecord,
+  HistoryAction,
+  HistoryRecord,
+  HistorySection,
   Product,
   Rack,
   SaleRecord,
@@ -461,6 +464,69 @@ function createSeedData(): StoreSnapshot {
     },
   ];
 
+  const historyLogs: HistoryRecord[] = [
+    {
+      id: 'hist-1',
+      section: 'sales',
+      action: 'create',
+      entityId: 'sale-1',
+      entityName: 'INV-2026-1042',
+      details: 'Sold 3x Miniket Premium Rice (5 kg) · ৳1290',
+      actor: MANAGER_USER,
+      timestamp: todayIso(0, 9, 25),
+    },
+    {
+      id: 'hist-2',
+      section: 'customSales',
+      action: 'create',
+      entityId: 'csale-1',
+      entityName: 'CS-2026-041',
+      details: 'Masjid Iftar Bulk Grocery Pack · ৳12000',
+      actor: MANAGER_USER,
+      timestamp: todayIso(0, 12, 5),
+    },
+    {
+      id: 'hist-3',
+      section: 'stockIn',
+      action: 'create',
+      entityId: 'sin-1',
+      entityName: 'PO-2026-812',
+      details: 'Received +30 Miniket Premium Rice (5 kg) from Dhanshiri Agro Mills',
+      actor: MANAGER_USER,
+      timestamp: todayIso(0, 8, 15),
+    },
+    {
+      id: 'hist-4',
+      section: 'damages',
+      action: 'create',
+      entityId: 'dmg-1',
+      entityName: 'Full Cream UHT Milk (1 L)',
+      details: 'Logged 3 damaged units (packaging) · ৳246 loss',
+      actor: MANAGER_USER,
+      timestamp: todayIso(0, 9, 50),
+    },
+    {
+      id: 'hist-5',
+      section: 'products',
+      action: 'create',
+      entityId: 'prod-1',
+      entityName: 'Miniket Premium Rice (5 kg)',
+      details: 'Cataloged in Rack 1 · SKU DHN-1001',
+      actor: MANAGER_USER,
+      timestamp: todayIso(-1, 10, 0),
+    },
+    {
+      id: 'hist-6',
+      section: 'racks',
+      action: 'create',
+      entityId: 'rack-1',
+      entityName: 'Rack 1 · Rice & Grains',
+      details: 'Configured rack R-01 at Aisle A (Capacity 300)',
+      actor: MANAGER_USER,
+      timestamp: todayIso(-2, 9, 0),
+    },
+  ];
+
   return {
     racks,
     products,
@@ -468,7 +534,35 @@ function createSeedData(): StoreSnapshot {
     customSales,
     stockIns,
     damageLogs,
+    historyLogs,
   };
+}
+
+function appendHistory(
+  store: StoreSnapshot,
+  section: HistorySection,
+  action: HistoryAction,
+  entityName: string,
+  details: string,
+  actor: string,
+  entityId?: string
+): void {
+  if (!Array.isArray(store.historyLogs)) {
+    store.historyLogs = [];
+  }
+  store.historyLogs.unshift({
+    id: genId('hist'),
+    section,
+    action,
+    entityId,
+    entityName,
+    details,
+    actor,
+    timestamp: new Date().toISOString(),
+  });
+  if (store.historyLogs.length > 500) {
+    store.historyLogs = store.historyLogs.slice(0, 500);
+  }
 }
 
 function readStore(): StoreSnapshot {
@@ -482,7 +576,16 @@ function readStore(): StoreSnapshot {
   }
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    return JSON.parse(raw) as StoreSnapshot;
+    const parsed = JSON.parse(raw) as StoreSnapshot;
+    return {
+      racks: Array.isArray(parsed.racks) ? parsed.racks : [],
+      products: Array.isArray(parsed.products) ? parsed.products : [],
+      sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+      customSales: Array.isArray(parsed.customSales) ? parsed.customSales : [],
+      stockIns: Array.isArray(parsed.stockIns) ? parsed.stockIns : [],
+      damageLogs: Array.isArray(parsed.damageLogs) ? parsed.damageLogs : [],
+      historyLogs: Array.isArray(parsed.historyLogs) ? parsed.historyLogs : [],
+    };
   } catch {
     const seed = createSeedData();
     fs.writeFileSync(DATA_FILE, JSON.stringify(seed, null, 2), 'utf8');
@@ -557,6 +660,7 @@ function requireManager(req: Request, res: Response, next: NextFunction): void {
     res.status(401).json({ error: 'Manager authentication required for this action.' });
     return;
   }
+  res.locals.managerUser = manager.username;
   next();
 }
 
@@ -585,7 +689,11 @@ async function startServer() {
   // Manager Login
   app.post('/api/auth/login', (req, res) => {
     const { username, password } = req.body as { username?: string; password?: string };
-    if (username?.trim() === MANAGER_USER && password === MANAGER_PASS) {
+    if (
+      typeof username === 'string' &&
+      username.trim().toLowerCase() === MANAGER_USER.toLowerCase() &&
+      password === MANAGER_PASS
+    ) {
       const token = signToken(MANAGER_USER);
       res.setHeader(
         'Set-Cookie',
@@ -633,6 +741,7 @@ async function startServer() {
   // Racks CRUD (protected)
   app.post('/api/racks', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const body = req.body as Partial<Rack>;
     if (!body.name?.trim() || !body.code?.trim()) {
       res.status(400).json({ error: 'Rack code and name are required.' });
@@ -651,12 +760,22 @@ async function startServer() {
       createdAt: new Date().toISOString(),
     };
     store.racks.push(newRack);
+    appendHistory(
+      store,
+      'racks',
+      'create',
+      newRack.name,
+      `Created rack ${newRack.code} at ${newRack.location} (capacity ${newRack.capacity})`,
+      actor,
+      newRack.id
+    );
     writeStore(store);
     res.status(201).json(newRack);
   });
 
   app.patch('/api/racks/:id', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const idx = store.racks.findIndex((r) => r.id === req.params.id);
     if (idx === -1) {
       res.status(404).json({ error: 'Rack not found.' });
@@ -676,12 +795,27 @@ async function startServer() {
       notes: body.notes !== undefined ? body.notes.trim() : existing.notes,
     };
     store.racks[idx] = updated;
+    appendHistory(
+      store,
+      'racks',
+      'edit',
+      updated.name,
+      `Updated rack ${updated.code} · ${updated.location}`,
+      actor,
+      updated.id
+    );
     writeStore(store);
     res.json(updated);
   });
 
   app.delete('/api/racks/:id', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.racks.find((r) => r.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Rack not found.' });
+      return;
+    }
     const hasProducts = store.products.some((p) => p.rackId === req.params.id);
     if (hasProducts) {
       res.status(400).json({
@@ -690,6 +824,15 @@ async function startServer() {
       return;
     }
     store.racks = store.racks.filter((r) => r.id !== req.params.id);
+    appendHistory(
+      store,
+      'racks',
+      'delete',
+      target.name,
+      `Deleted rack ${target.code}`,
+      actor,
+      target.id
+    );
     writeStore(store);
     res.json({ deleted: true });
   });
@@ -697,6 +840,7 @@ async function startServer() {
   // Products CRUD (protected)
   app.post('/api/products', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const body = req.body as Partial<Product>;
     if (!body.name?.trim() || !body.sku?.trim() || !body.barcode?.trim() || !body.rackId) {
       res.status(400).json({ error: 'SKU, Barcode, Name, and Rack are required.' });
@@ -731,12 +875,22 @@ async function startServer() {
       updatedAt: new Date().toISOString(),
     };
     store.products.unshift(newProduct);
+    appendHistory(
+      store,
+      'products',
+      'create',
+      newProduct.name,
+      `Added SKU ${newProduct.sku} · Stock ${newProduct.stockQuantity} ${newProduct.unit}`,
+      actor,
+      newProduct.id
+    );
     writeStore(store);
     res.status(201).json(newProduct);
   });
 
   app.patch('/api/products/:id', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const idx = store.products.findIndex((p) => p.id === req.params.id);
     if (idx === -1) {
       res.status(404).json({ error: 'Product not found.' });
@@ -772,20 +926,45 @@ async function startServer() {
       updatedAt: new Date().toISOString(),
     };
     store.products[idx] = updated;
+    appendHistory(
+      store,
+      'products',
+      'edit',
+      updated.name,
+      `Updated SKU ${updated.sku} · Stock ${updated.stockQuantity} ${updated.unit} · Sell ৳${updated.sellPrice}`,
+      actor,
+      updated.id
+    );
     writeStore(store);
     res.json(updated);
   });
 
   app.delete('/api/products/:id', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.products.find((p) => p.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Product not found.' });
+      return;
+    }
     store.products = store.products.filter((p) => p.id !== req.params.id);
+    appendHistory(
+      store,
+      'products',
+      'delete',
+      target.name,
+      `Deleted SKU ${target.sku}`,
+      actor,
+      target.id
+    );
     writeStore(store);
     res.json({ deleted: true });
   });
 
-  // Supplier / Stock-In (protected)
+  // Supplier / Stock-In CRUD (protected)
   app.post('/api/stock-in', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const {
       productId,
       supplierName,
@@ -841,13 +1020,120 @@ async function startServer() {
     };
 
     store.stockIns.unshift(record);
+    appendHistory(
+      store,
+      'stockIn',
+      'create',
+      record.referenceNo,
+      `Received +${record.quantityAdded} ${product.name} from ${record.supplierName} (৳${record.totalCost})`,
+      actor,
+      record.id
+    );
     writeStore(store);
     res.status(201).json({ record, product });
   });
 
-  // Standard Daily Sale (protected)
+  app.patch('/api/stock-in/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const idx = store.stockIns.findIndex((r) => r.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Stock-in record not found.' });
+      return;
+    }
+    const existing = store.stockIns[idx];
+    const body = req.body as {
+      supplierName?: string;
+      quantityAdded?: number;
+      unitCost?: number;
+      batchNumber?: string;
+      expiryDate?: string;
+      notes?: string;
+    };
+
+    const nextQty =
+      body.quantityAdded !== undefined ? Math.floor(Number(body.quantityAdded)) : existing.quantityAdded;
+    if (nextQty <= 0) {
+      res.status(400).json({ error: 'Quantity added must be greater than zero.' });
+      return;
+    }
+    const nextCost =
+      body.unitCost !== undefined ? Math.max(0, Number(body.unitCost)) : existing.unitCost;
+
+    const pIdx = store.products.findIndex((p) => p.id === existing.productId);
+    if (pIdx !== -1) {
+      const delta = nextQty - existing.quantityAdded;
+      store.products[pIdx].stockQuantity = Math.max(0, store.products[pIdx].stockQuantity + delta);
+      store.products[pIdx].buyPrice = nextCost;
+      if (body.batchNumber !== undefined) {
+        store.products[pIdx].batchNumber = body.batchNumber.trim() || undefined;
+      }
+      if (body.expiryDate !== undefined) {
+        store.products[pIdx].expiryDate = body.expiryDate.trim() || undefined;
+      }
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+
+    const updated: StockInRecord = {
+      ...existing,
+      supplierName: body.supplierName?.trim() || existing.supplierName,
+      quantityAdded: nextQty,
+      unitCost: nextCost,
+      totalCost: Number((nextQty * nextCost).toFixed(2)),
+      batchNumber:
+        body.batchNumber !== undefined ? body.batchNumber.trim() || undefined : existing.batchNumber,
+      expiryDate:
+        body.expiryDate !== undefined ? body.expiryDate.trim() || undefined : existing.expiryDate,
+      notes: body.notes !== undefined ? body.notes.trim() || undefined : existing.notes,
+    };
+    store.stockIns[idx] = updated;
+    appendHistory(
+      store,
+      'stockIn',
+      'edit',
+      updated.referenceNo,
+      `Updated ${updated.productName} (+${updated.quantityAdded} @ ৳${updated.unitCost})`,
+      actor,
+      updated.id
+    );
+    writeStore(store);
+    res.json(updated);
+  });
+
+  app.delete('/api/stock-in/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.stockIns.find((r) => r.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Stock-in record not found.' });
+      return;
+    }
+    const pIdx = store.products.findIndex((p) => p.id === target.productId);
+    if (pIdx !== -1) {
+      store.products[pIdx].stockQuantity = Math.max(
+        0,
+        store.products[pIdx].stockQuantity - target.quantityAdded
+      );
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+    store.stockIns = store.stockIns.filter((r) => r.id !== req.params.id);
+    appendHistory(
+      store,
+      'stockIn',
+      'delete',
+      target.referenceNo,
+      `Removed stock-in for ${target.productName} (-${target.quantityAdded})`,
+      actor,
+      target.id
+    );
+    writeStore(store);
+    res.json({ deleted: true });
+  });
+
+  // Standard Daily Sales CRUD (protected)
   app.post('/api/sales', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const {
       productId,
       quantity,
@@ -910,13 +1196,121 @@ async function startServer() {
     };
 
     store.sales.unshift(sale);
+    appendHistory(
+      store,
+      'sales',
+      'create',
+      sale.invoiceNo,
+      `Sold ${sale.quantity}x ${sale.productName} · ৳${sale.totalAmount}`,
+      actor,
+      sale.id
+    );
     writeStore(store);
     res.status(201).json({ sale, product });
   });
 
-  // Custom / Special Sale (protected)
+  app.patch('/api/sales/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const idx = store.sales.findIndex((s) => s.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Sale record not found.' });
+      return;
+    }
+    const existing = store.sales[idx];
+    const body = req.body as {
+      quantity?: number;
+      unitPrice?: number;
+      discount?: number;
+      paymentMethod?: 'cash' | 'card' | 'mobile';
+      customerName?: string;
+    };
+
+    const nextQty =
+      body.quantity !== undefined ? Math.floor(Number(body.quantity)) : existing.quantity;
+    if (nextQty <= 0) {
+      res.status(400).json({ error: 'Sale quantity must be positive.' });
+      return;
+    }
+
+    const pIdx = store.products.findIndex((p) => p.id === existing.productId);
+    if (pIdx !== -1) {
+      const extraNeeded = nextQty - existing.quantity;
+      if (extraNeeded > 0 && store.products[pIdx].stockQuantity < extraNeeded) {
+        res.status(400).json({
+          error: `Insufficient stock. Only ${store.products[pIdx].stockQuantity} additional ${store.products[pIdx].unit} available.`,
+        });
+        return;
+      }
+      store.products[pIdx].stockQuantity = Math.max(
+        0,
+        store.products[pIdx].stockQuantity - extraNeeded
+      );
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+
+    const nextPrice =
+      body.unitPrice !== undefined ? Math.max(0, Number(body.unitPrice)) : existing.unitPrice;
+    const nextDiscount =
+      body.discount !== undefined ? Math.max(0, Number(body.discount)) : existing.discount;
+    const totalAmount = Math.max(0, Number((nextQty * nextPrice - nextDiscount).toFixed(2)));
+    const profit = Number((totalAmount - nextQty * existing.buyPrice).toFixed(2));
+
+    const updated: SaleRecord = {
+      ...existing,
+      quantity: nextQty,
+      unitPrice: nextPrice,
+      discount: nextDiscount,
+      totalAmount,
+      profit,
+      paymentMethod: body.paymentMethod ?? existing.paymentMethod,
+      customerName: body.customerName?.trim() || existing.customerName,
+    };
+    store.sales[idx] = updated;
+    appendHistory(
+      store,
+      'sales',
+      'edit',
+      updated.invoiceNo,
+      `Updated ${updated.productName} (${updated.quantity}x · ৳${updated.totalAmount})`,
+      actor,
+      updated.id
+    );
+    writeStore(store);
+    res.json(updated);
+  });
+
+  app.delete('/api/sales/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.sales.find((s) => s.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Sale record not found.' });
+      return;
+    }
+    const pIdx = store.products.findIndex((p) => p.id === target.productId);
+    if (pIdx !== -1) {
+      store.products[pIdx].stockQuantity += target.quantity;
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+    store.sales = store.sales.filter((s) => s.id !== req.params.id);
+    appendHistory(
+      store,
+      'sales',
+      'delete',
+      target.invoiceNo,
+      `Deleted sale of ${target.quantity}x ${target.productName} (restored stock)`,
+      actor,
+      target.id
+    );
+    writeStore(store);
+    res.json({ deleted: true });
+  });
+
+  // Custom / Special Sales CRUD (protected)
   app.post('/api/custom-sales', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const {
       title,
       saleType,
@@ -952,13 +1346,86 @@ async function startServer() {
     };
 
     store.customSales.unshift(record);
+    appendHistory(
+      store,
+      'customSales',
+      'create',
+      record.referenceNo,
+      `${record.title} for ${record.customerName} · ৳${record.netAmount}`,
+      actor,
+      record.id
+    );
     writeStore(store);
     res.status(201).json(record);
   });
 
-  // Damage Log (protected)
+  app.patch('/api/custom-sales/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const idx = store.customSales.findIndex((c) => c.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Custom sale record not found.' });
+      return;
+    }
+    const existing = store.customSales[idx];
+    const body = req.body as Partial<CustomSaleRecord>;
+    const gross = body.grossAmount !== undefined ? Math.max(0, Number(body.grossAmount)) : existing.grossAmount;
+    const disc = body.discount !== undefined ? Math.max(0, Number(body.discount)) : existing.discount;
+    const net = Math.max(0, Number((gross - disc).toFixed(2)));
+
+    const updated: CustomSaleRecord = {
+      ...existing,
+      title: body.title?.trim() || existing.title,
+      saleType: body.saleType ?? existing.saleType,
+      customerName: body.customerName?.trim() || existing.customerName,
+      itemsSummary: body.itemsSummary?.trim() || existing.itemsSummary,
+      quantity:
+        body.quantity !== undefined ? Math.max(1, Math.floor(Number(body.quantity))) : existing.quantity,
+      grossAmount: gross,
+      discount: disc,
+      netAmount: net,
+      notes: body.notes !== undefined ? body.notes.trim() || undefined : existing.notes,
+    };
+    store.customSales[idx] = updated;
+    appendHistory(
+      store,
+      'customSales',
+      'edit',
+      updated.referenceNo,
+      `Updated ${updated.title} · ৳${updated.netAmount}`,
+      actor,
+      updated.id
+    );
+    writeStore(store);
+    res.json(updated);
+  });
+
+  app.delete('/api/custom-sales/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.customSales.find((c) => c.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Custom sale record not found.' });
+      return;
+    }
+    store.customSales = store.customSales.filter((c) => c.id !== req.params.id);
+    appendHistory(
+      store,
+      'customSales',
+      'delete',
+      target.referenceNo,
+      `Deleted ${target.title} (${target.customerName})`,
+      actor,
+      target.id
+    );
+    writeStore(store);
+    res.json({ deleted: true });
+  });
+
+  // Damage Logs CRUD (protected)
   app.post('/api/damages', requireManager, (req, res) => {
     const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
     const { productId, quantity, reason, notes } = req.body as {
       productId?: string;
       quantity?: number;
@@ -1003,8 +1470,179 @@ async function startServer() {
     };
 
     store.damageLogs.unshift(record);
+    appendHistory(
+      store,
+      'damages',
+      'create',
+      record.productName,
+      `Logged ${record.quantity} units (${record.reason}) · ৳${record.lossValue} loss`,
+      actor,
+      record.id
+    );
     writeStore(store);
     res.status(201).json({ record, product });
+  });
+
+  app.patch('/api/damages/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const idx = store.damageLogs.findIndex((d) => d.id === req.params.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Damage record not found.' });
+      return;
+    }
+    const existing = store.damageLogs[idx];
+    const body = req.body as {
+      quantity?: number;
+      reason?: DamageLogRecord['reason'];
+      notes?: string;
+    };
+
+    const nextQty =
+      body.quantity !== undefined ? Math.floor(Number(body.quantity)) : existing.quantity;
+    if (nextQty <= 0) {
+      res.status(400).json({ error: 'Damaged quantity must be positive.' });
+      return;
+    }
+
+    const pIdx = store.products.findIndex((p) => p.id === existing.productId);
+    if (pIdx !== -1) {
+      const extraDamaged = nextQty - existing.quantity;
+      if (extraDamaged > 0 && store.products[pIdx].stockQuantity < extraDamaged) {
+        res.status(400).json({
+          error: `Only ${store.products[pIdx].stockQuantity} additional units in stock.`,
+        });
+        return;
+      }
+      store.products[pIdx].stockQuantity = Math.max(
+        0,
+        store.products[pIdx].stockQuantity - extraDamaged
+      );
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+
+    const updated: DamageLogRecord = {
+      ...existing,
+      quantity: nextQty,
+      reason: body.reason ?? existing.reason,
+      lossValue: Number((nextQty * existing.unitCost).toFixed(2)),
+      notes: body.notes !== undefined ? body.notes.trim() || undefined : existing.notes,
+    };
+    store.damageLogs[idx] = updated;
+    appendHistory(
+      store,
+      'damages',
+      'edit',
+      updated.productName,
+      `Updated damage to ${updated.quantity} units (${updated.reason}) · ৳${updated.lossValue}`,
+      actor,
+      updated.id
+    );
+    writeStore(store);
+    res.json(updated);
+  });
+
+  app.delete('/api/damages/:id', requireManager, (req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const target = store.damageLogs.find((d) => d.id === req.params.id);
+    if (!target) {
+      res.status(404).json({ error: 'Damage record not found.' });
+      return;
+    }
+    const pIdx = store.products.findIndex((p) => p.id === target.productId);
+    if (pIdx !== -1) {
+      store.products[pIdx].stockQuantity += target.quantity;
+      store.products[pIdx].updatedAt = new Date().toISOString();
+    }
+    store.damageLogs = store.damageLogs.filter((d) => d.id !== req.params.id);
+    appendHistory(
+      store,
+      'damages',
+      'delete',
+      target.productName,
+      `Deleted damage log (${target.quantity} units restored to stock)`,
+      actor,
+      target.id
+    );
+    writeStore(store);
+    res.json({ deleted: true });
+  });
+
+  // Site Backup, Restore, and Remove All Data (protected)
+  app.get('/api/backup', requireManager, (_req, res) => {
+    const store = readStore();
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    appendHistory(
+      store,
+      'system',
+      'backup',
+      'Full Site Backup',
+      `Exported ${store.products.length} products, ${store.racks.length} racks, ${store.sales.length} sales`,
+      actor
+    );
+    writeStore(store);
+    const filename = `dhanshiri-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.json({
+      app: 'DHANSHIRI',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      store,
+    });
+  });
+
+  app.post('/api/backup/restore', requireManager, (req, res) => {
+    const actor = String(res.locals.managerUser || MANAGER_USER);
+    const body = req.body as { store?: Partial<StoreSnapshot> } & Partial<StoreSnapshot>;
+    const incoming = body.store && typeof body.store === 'object' ? body.store : body;
+
+    if (
+      !incoming ||
+      !Array.isArray(incoming.racks) ||
+      !Array.isArray(incoming.products) ||
+      !Array.isArray(incoming.sales) ||
+      !Array.isArray(incoming.customSales) ||
+      !Array.isArray(incoming.stockIns) ||
+      !Array.isArray(incoming.damageLogs)
+    ) {
+      res.status(400).json({ error: 'Invalid DHANSHIRI backup file format.' });
+      return;
+    }
+
+    const restored: StoreSnapshot = {
+      racks: incoming.racks,
+      products: incoming.products,
+      sales: incoming.sales,
+      customSales: incoming.customSales,
+      stockIns: incoming.stockIns,
+      damageLogs: incoming.damageLogs,
+      historyLogs: Array.isArray(incoming.historyLogs) ? incoming.historyLogs : [],
+    };
+    appendHistory(
+      restored,
+      'system',
+      'restore',
+      'Site Backup Restored',
+      `Restored ${restored.products.length} products, ${restored.racks.length} racks, ${restored.sales.length} sales`,
+      actor
+    );
+    writeStore(restored);
+    res.json({ restored: true, store: restored });
+  });
+
+  app.post('/api/data/clear-all', requireManager, (_req, res) => {
+    const emptyStore: StoreSnapshot = {
+      racks: [],
+      products: [],
+      sales: [],
+      customSales: [],
+      stockIns: [],
+      damageLogs: [],
+      historyLogs: [],
+    };
+    writeStore(emptyStore);
+    res.json({ cleared: true, store: emptyStore });
   });
 
   // Mount Vite in dev or static files in prod

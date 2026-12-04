@@ -1,5 +1,5 @@
-import { Lock, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { AlertTriangle, Download, Lock, Trash2, Upload, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { getLocalizedName, TranslationDictionary } from '../i18n/translations';
 import type {
   CustomSaleRecord,
@@ -8,6 +8,9 @@ import type {
   Product,
   Rack,
   RackColor,
+  SaleRecord,
+  StockInRecord,
+  StoreSnapshot,
 } from '../types/inventory';
 import { formatCurrency, RACK_CARD_PALETTE, RACK_COLORS } from '../utils/themeColors';
 
@@ -502,12 +505,13 @@ export function RackFormModal({
   );
 }
 
-/* 4. Record Standard Sale Modal */
+/* 4. Record / Edit Standard Sale Modal */
 export function SaleFormModal({
   open,
   onClose,
   products,
   preselectedProduct,
+  initialSale,
   lang,
   t,
   onSubmit,
@@ -516,16 +520,20 @@ export function SaleFormModal({
   onClose: () => void;
   products: Product[];
   preselectedProduct: Product | null;
+  initialSale?: SaleRecord | null;
   lang: LanguageCode;
   t: TranslationDictionary;
-  onSubmit: (payload: {
-    productId: string;
-    quantity: number;
-    unitPrice: number;
-    discount: number;
-    paymentMethod: 'cash' | 'card' | 'mobile';
-    customerName: string;
-  }) => Promise<string | null>;
+  onSubmit: (
+    payload: {
+      productId: string;
+      quantity: number;
+      unitPrice: number;
+      discount: number;
+      paymentMethod: 'cash' | 'card' | 'mobile';
+      customerName: string;
+    },
+    existingId?: string
+  ) => Promise<string | null>;
 }) {
   const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState('1');
@@ -538,6 +546,15 @@ export function SaleFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    if (initialSale) {
+      setProductId(initialSale.productId);
+      setQuantity(String(initialSale.quantity));
+      setUnitPrice(String(initialSale.unitPrice));
+      setDiscount(String(initialSale.discount));
+      setPaymentMethod(initialSale.paymentMethod);
+      setCustomerName(initialSale.customerName || 'Walk-in Customer');
+      return;
+    }
     const target = preselectedProduct || products.find((p) => p.stockQuantity > 0) || products[0];
     if (target) {
       setProductId(target.id);
@@ -547,7 +564,7 @@ export function SaleFormModal({
     setDiscount('0');
     setPaymentMethod('cash');
     setCustomerName('Walk-in Customer');
-  }, [open, preselectedProduct, products]);
+  }, [open, preselectedProduct, initialSale, products]);
 
   if (!open) return null;
 
@@ -556,7 +573,8 @@ export function SaleFormModal({
   const price = Math.max(0, Number(unitPrice) || 0);
   const disc = Math.max(0, Number(discount) || 0);
   const total = Math.max(0, qty * price - disc);
-  const estProfit = selected ? total - qty * selected.buyPrice : 0;
+  const buyUnitCost = initialSale ? initialSale.buyPrice : selected?.buyPrice || 0;
+  const estProfit = total - qty * buyUnitCost;
 
   const handleProductChange = (id: string) => {
     setProductId(id);
@@ -566,20 +584,26 @@ export function SaleFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = await onSubmit({
-      productId,
-      quantity: qty,
-      unitPrice: price,
-      discount: disc,
-      paymentMethod,
-      customerName,
-    });
+    const err = await onSubmit(
+      {
+        productId,
+        quantity: qty,
+        unitPrice: price,
+        discount: disc,
+        paymentMethod,
+        customerName,
+      },
+      initialSale?.id
+    );
     if (err) setError(err);
     else onClose();
   };
 
   return (
-    <ModalFrame title={t.actions.recordSale} onClose={onClose}>
+    <ModalFrame
+      title={initialSale ? `${t.actions.edit}: ${initialSale.invoiceNo}` : t.actions.recordSale}
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -589,34 +613,73 @@ export function SaleFormModal({
 
         <div>
           <label className={labelCls}>{t.fields.name}</label>
-          <select required value={productId} onChange={(e) => handleProductChange(e.target.value)} className={inputCls}>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
-              </option>
-            ))}
-          </select>
+          {initialSale ? (
+            <input
+              disabled
+              value={`${initialSale.sku} — ${initialSale.productName}`}
+              className={`${inputCls} opacity-75`}
+            />
+          ) : (
+            <select
+              required
+              value={productId}
+              onChange={(e) => handleProductChange(e.target.value)}
+              className={inputCls}
+            >
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="grid grid-cols-3 gap-3.5">
           <div>
             <label className={labelCls}>{t.fields.quantity}</label>
-            <input type="number" min="1" required value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              min="1"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.sellPrice}</label>
-            <input type="number" step="0.01" min="0" required value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              value={unitPrice}
+              onChange={(e) => setUnitPrice(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.discount}</label>
-            <input type="number" step="0.01" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label className={labelCls}>{t.fields.paymentMethod}</label>
-            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as 'cash' | 'card' | 'mobile')} className={inputCls}>
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value as 'cash' | 'card' | 'mobile')}
+              className={inputCls}
+            >
               <option value="cash">{t.payments.cash}</option>
               <option value="card">{t.payments.card}</option>
               <option value="mobile">{t.payments.mobile}</option>
@@ -624,7 +687,11 @@ export function SaleFormModal({
           </div>
           <div>
             <label className={labelCls}>{t.fields.customer}</label>
-            <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} className={inputCls} />
+            <input
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className={inputCls}
+            />
           </div>
         </div>
 
@@ -644,11 +711,18 @@ export function SaleFormModal({
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
             {t.actions.cancel}
           </button>
-          <button type="submit" className="rounded-xl bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
-            {t.actions.confirm}
+          <button
+            type="submit"
+            className="rounded-xl bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+          >
+            {initialSale ? t.actions.save : t.actions.confirm}
           </button>
         </div>
       </form>
@@ -656,17 +730,19 @@ export function SaleFormModal({
   );
 }
 
-/* 5. Record Custom / Wholesale Sale Modal */
+/* 5. Record / Edit Custom / Wholesale Sale Modal */
 export function CustomSaleFormModal({
   open,
   onClose,
+  initialCustomSale,
   t,
   onSubmit,
 }: {
   open: boolean;
   onClose: () => void;
+  initialCustomSale?: CustomSaleRecord | null;
   t: TranslationDictionary;
-  onSubmit: (payload: Partial<CustomSaleRecord>) => Promise<string | null>;
+  onSubmit: (payload: Partial<CustomSaleRecord>, existingId?: string) => Promise<string | null>;
 }) {
   const [title, setTitle] = useState('');
   const [saleType, setSaleType] = useState<'wholesale' | 'custom_order' | 'adjustment'>('wholesale');
@@ -681,15 +757,26 @@ export function CustomSaleFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
-    setTitle('');
-    setSaleType('wholesale');
-    setCustomerName('');
-    setItemsSummary('');
-    setQuantity('1');
-    setGrossAmount('0');
-    setDiscount('0');
-    setNotes('');
-  }, [open]);
+    if (initialCustomSale) {
+      setTitle(initialCustomSale.title);
+      setSaleType(initialCustomSale.saleType);
+      setCustomerName(initialCustomSale.customerName);
+      setItemsSummary(initialCustomSale.itemsSummary);
+      setQuantity(String(initialCustomSale.quantity));
+      setGrossAmount(String(initialCustomSale.grossAmount));
+      setDiscount(String(initialCustomSale.discount));
+      setNotes(initialCustomSale.notes || '');
+    } else {
+      setTitle('');
+      setSaleType('wholesale');
+      setCustomerName('');
+      setItemsSummary('');
+      setQuantity('1');
+      setGrossAmount('0');
+      setDiscount('0');
+      setNotes('');
+    }
+  }, [open, initialCustomSale]);
 
   if (!open) return null;
 
@@ -697,22 +784,32 @@ export function CustomSaleFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = await onSubmit({
-      title,
-      saleType,
-      customerName,
-      itemsSummary,
-      quantity: Number(quantity),
-      grossAmount: Number(grossAmount),
-      discount: Number(discount),
-      notes,
-    });
+    const err = await onSubmit(
+      {
+        title,
+        saleType,
+        customerName,
+        itemsSummary,
+        quantity: Number(quantity),
+        grossAmount: Number(grossAmount),
+        discount: Number(discount),
+        notes,
+      },
+      initialCustomSale?.id
+    );
     if (err) setError(err);
     else onClose();
   };
 
   return (
-    <ModalFrame title={t.actions.recordCustomSale} onClose={onClose}>
+    <ModalFrame
+      title={
+        initialCustomSale
+          ? `${t.actions.edit}: ${initialCustomSale.referenceNo}`
+          : t.actions.recordCustomSale
+      }
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -728,7 +825,13 @@ export function CustomSaleFormModal({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label className={labelCls}>{t.fields.saleType}</label>
-            <select value={saleType} onChange={(e) => setSaleType(e.target.value as 'wholesale' | 'custom_order' | 'adjustment')} className={inputCls}>
+            <select
+              value={saleType}
+              onChange={(e) =>
+                setSaleType(e.target.value as 'wholesale' | 'custom_order' | 'adjustment')
+              }
+              className={inputCls}
+            >
               <option value="wholesale">{t.saleTypes.wholesale}</option>
               <option value="custom_order">{t.saleTypes.custom_order}</option>
               <option value="adjustment">{t.saleTypes.adjustment}</option>
@@ -736,27 +839,59 @@ export function CustomSaleFormModal({
           </div>
           <div>
             <label className={labelCls}>{t.fields.customer}</label>
-            <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} className={inputCls} />
+            <input
+              required
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              className={inputCls}
+            />
           </div>
         </div>
 
         <div>
           <label className={labelCls}>{t.fields.itemsSummary}</label>
-          <input required value={itemsSummary} onChange={(e) => setItemsSummary(e.target.value)} className={inputCls} />
+          <input
+            required
+            value={itemsSummary}
+            onChange={(e) => setItemsSummary(e.target.value)}
+            className={inputCls}
+          />
         </div>
 
         <div className="grid grid-cols-3 gap-3.5">
           <div>
             <label className={labelCls}>{t.fields.quantity}</label>
-            <input type="number" min="1" required value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              min="1"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.grossAmount}</label>
-            <input type="number" step="0.01" min="0" required value={grossAmount} onChange={(e) => setGrossAmount(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              value={grossAmount}
+              onChange={(e) => setGrossAmount(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.discount}</label>
-            <input type="number" step="0.01" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
         </div>
 
@@ -766,17 +901,26 @@ export function CustomSaleFormModal({
         </div>
 
         <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 dark:border-indigo-800/70 dark:bg-indigo-950/30">
-          <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">{t.fields.netAmount}</span>
+          <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+            {t.fields.netAmount}
+          </span>
           <span className="font-mono text-lg font-bold tabular-nums text-indigo-800 dark:text-indigo-300">
             {formatCurrency(net)}
           </span>
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
             {t.actions.cancel}
           </button>
-          <button type="submit" className="rounded-xl bg-indigo-700 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-700 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+          >
             {t.actions.save}
           </button>
         </div>
@@ -785,12 +929,13 @@ export function CustomSaleFormModal({
   );
 }
 
-/* 6. Supplier Stock-In Modal */
+/* 6. Supplier Stock-In Add / Edit Modal */
 export function StockInFormModal({
   open,
   onClose,
   products,
   preselectedProduct,
+  initialStockIn,
   lang,
   t,
   onSubmit,
@@ -799,17 +944,21 @@ export function StockInFormModal({
   onClose: () => void;
   products: Product[];
   preselectedProduct: Product | null;
+  initialStockIn?: StockInRecord | null;
   lang: LanguageCode;
   t: TranslationDictionary;
-  onSubmit: (payload: {
-    productId: string;
-    supplierName: string;
-    quantityAdded: number;
-    unitCost: number;
-    batchNumber: string;
-    expiryDate: string;
-    notes: string;
-  }) => Promise<string | null>;
+  onSubmit: (
+    payload: {
+      productId: string;
+      supplierName: string;
+      quantityAdded: number;
+      unitCost: number;
+      batchNumber: string;
+      expiryDate: string;
+      notes: string;
+    },
+    existingId?: string
+  ) => Promise<string | null>;
 }) {
   const [productId, setProductId] = useState('');
   const [supplierName, setSupplierName] = useState('');
@@ -823,6 +972,16 @@ export function StockInFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    if (initialStockIn) {
+      setProductId(initialStockIn.productId);
+      setSupplierName(initialStockIn.supplierName);
+      setQuantityAdded(String(initialStockIn.quantityAdded));
+      setUnitCost(String(initialStockIn.unitCost));
+      setBatchNumber(initialStockIn.batchNumber || '');
+      setExpiryDate(initialStockIn.expiryDate || '');
+      setNotes(initialStockIn.notes || '');
+      return;
+    }
     const target = preselectedProduct || products[0];
     if (target) {
       setProductId(target.id);
@@ -833,7 +992,7 @@ export function StockInFormModal({
     }
     setQuantityAdded('10');
     setNotes('');
-  }, [open, preselectedProduct, products]);
+  }, [open, preselectedProduct, initialStockIn, products]);
 
   if (!open) return null;
 
@@ -850,21 +1009,29 @@ export function StockInFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = await onSubmit({
-      productId,
-      supplierName,
-      quantityAdded: Number(quantityAdded),
-      unitCost: Number(unitCost),
-      batchNumber,
-      expiryDate,
-      notes,
-    });
+    const err = await onSubmit(
+      {
+        productId,
+        supplierName,
+        quantityAdded: Number(quantityAdded),
+        unitCost: Number(unitCost),
+        batchNumber,
+        expiryDate,
+        notes,
+      },
+      initialStockIn?.id
+    );
     if (err) setError(err);
     else onClose();
   };
 
   return (
-    <ModalFrame title={t.actions.stockIn} onClose={onClose}>
+    <ModalFrame
+      title={
+        initialStockIn ? `${t.actions.edit}: ${initialStockIn.referenceNo}` : t.actions.stockIn
+      }
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -874,39 +1041,81 @@ export function StockInFormModal({
 
         <div>
           <label className={labelCls}>{t.fields.name}</label>
-          <select required value={productId} onChange={(e) => handleProductChange(e.target.value)} className={inputCls}>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
-              </option>
-            ))}
-          </select>
+          {initialStockIn ? (
+            <input
+              disabled
+              value={`${initialStockIn.sku} — ${initialStockIn.productName}`}
+              className={`${inputCls} opacity-75`}
+            />
+          ) : (
+            <select
+              required
+              value={productId}
+              onChange={(e) => handleProductChange(e.target.value)}
+              className={inputCls}
+            >
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div>
           <label className={labelCls}>{t.fields.supplier}</label>
-          <input required value={supplierName} onChange={(e) => setSupplierName(e.target.value)} className={inputCls} />
+          <input
+            required
+            value={supplierName}
+            onChange={(e) => setSupplierName(e.target.value)}
+            className={inputCls}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3.5">
           <div>
             <label className={labelCls}>{t.fields.quantity}</label>
-            <input type="number" min="1" required value={quantityAdded} onChange={(e) => setQuantityAdded(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              min="1"
+              required
+              value={quantityAdded}
+              onChange={(e) => setQuantityAdded(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.unitCost}</label>
-            <input type="number" step="0.01" min="0" required value={unitCost} onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              value={unitCost}
+              onChange={(e) => setUnitCost(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3.5">
           <div>
             <label className={labelCls}>{t.fields.batch}</label>
-            <input value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              value={batchNumber}
+              onChange={(e) => setBatchNumber(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.expiry}</label>
-            <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputCls} />
+            <input
+              type="date"
+              value={expiryDate}
+              onChange={(e) => setExpiryDate(e.target.value)}
+              className={inputCls}
+            />
           </div>
         </div>
 
@@ -916,10 +1125,17 @@ export function StockInFormModal({
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
             {t.actions.cancel}
           </button>
-          <button type="submit" className="rounded-xl bg-sky-700 px-5 py-2 text-xs font-semibold text-white hover:bg-sky-800">
+          <button
+            type="submit"
+            className="rounded-xl bg-sky-700 px-5 py-2 text-xs font-semibold text-white hover:bg-sky-800"
+          >
             {t.actions.save}
           </button>
         </div>
@@ -928,12 +1144,13 @@ export function StockInFormModal({
   );
 }
 
-/* 7. Log Damage / Expiry Modal */
+/* 7. Log / Edit Damage & Expiry Modal */
 export function DamageFormModal({
   open,
   onClose,
   products,
   preselectedProduct,
+  initialDamage,
   lang,
   t,
   onSubmit,
@@ -942,14 +1159,18 @@ export function DamageFormModal({
   onClose: () => void;
   products: Product[];
   preselectedProduct: Product | null;
+  initialDamage?: DamageLogRecord | null;
   lang: LanguageCode;
   t: TranslationDictionary;
-  onSubmit: (payload: {
-    productId: string;
-    quantity: number;
-    reason: DamageLogRecord['reason'];
-    notes: string;
-  }) => Promise<string | null>;
+  onSubmit: (
+    payload: {
+      productId: string;
+      quantity: number;
+      reason: DamageLogRecord['reason'];
+      notes: string;
+    },
+    existingId?: string
+  ) => Promise<string | null>;
 }) {
   const [productId, setProductId] = useState('');
   const [quantity, setQuantity] = useState('1');
@@ -960,32 +1181,46 @@ export function DamageFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    if (initialDamage) {
+      setProductId(initialDamage.productId);
+      setQuantity(String(initialDamage.quantity));
+      setReason(initialDamage.reason);
+      setNotes(initialDamage.notes || '');
+      return;
+    }
     const target = preselectedProduct || products.find((p) => p.stockQuantity > 0) || products[0];
     if (target) setProductId(target.id);
     setQuantity('1');
     setReason('broken');
     setNotes('');
-  }, [open, preselectedProduct, products]);
+  }, [open, preselectedProduct, initialDamage, products]);
 
   if (!open) return null;
 
   const selected = products.find((p) => p.id === productId);
-  const estLoss = selected ? (Number(quantity) || 0) * selected.buyPrice : 0;
+  const unitCost = initialDamage ? initialDamage.unitCost : selected?.buyPrice || 0;
+  const estLoss = (Number(quantity) || 0) * unitCost;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const err = await onSubmit({
-      productId,
-      quantity: Number(quantity),
-      reason,
-      notes,
-    });
+    const err = await onSubmit(
+      {
+        productId,
+        quantity: Number(quantity),
+        reason,
+        notes,
+      },
+      initialDamage?.id
+    );
     if (err) setError(err);
     else onClose();
   };
 
   return (
-    <ModalFrame title={t.actions.logDamage} onClose={onClose}>
+    <ModalFrame
+      title={initialDamage ? `${t.actions.edit}: ${initialDamage.productName}` : t.actions.logDamage}
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
@@ -995,23 +1230,47 @@ export function DamageFormModal({
 
         <div>
           <label className={labelCls}>{t.fields.name}</label>
-          <select required value={productId} onChange={(e) => setProductId(e.target.value)} className={inputCls}>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
-              </option>
-            ))}
-          </select>
+          {initialDamage ? (
+            <input
+              disabled
+              value={`${initialDamage.sku} — ${initialDamage.productName}`}
+              className={`${inputCls} opacity-75`}
+            />
+          ) : (
+            <select
+              required
+              value={productId}
+              onChange={(e) => setProductId(e.target.value)}
+              className={inputCls}
+            >
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.sku} — {getLocalizedName(lang, p)} ({p.stockQuantity} {p.unit})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3.5">
           <div>
             <label className={labelCls}>{t.fields.quantity}</label>
-            <input type="number" min="1" required value={quantity} onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} font-mono`} />
+            <input
+              type="number"
+              min="1"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className={`${inputCls} font-mono`}
+            />
           </div>
           <div>
             <label className={labelCls}>{t.fields.reason}</label>
-            <select value={reason} onChange={(e) => setReason(e.target.value as DamageLogRecord['reason'])} className={inputCls}>
+            <select
+              value={reason}
+              onChange={(e) => setReason(e.target.value as DamageLogRecord['reason'])}
+              className={inputCls}
+            >
               <option value="expired">{t.reasons.expired}</option>
               <option value="broken">{t.reasons.broken}</option>
               <option value="spoiled">{t.reasons.spoiled}</option>
@@ -1027,21 +1286,261 @@ export function DamageFormModal({
         </div>
 
         <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 dark:border-rose-800/70 dark:bg-rose-950/30">
-          <span className="text-xs font-semibold text-rose-900 dark:text-rose-200">{t.fields.lossValue}</span>
+          <span className="text-xs font-semibold text-rose-900 dark:text-rose-200">
+            {t.fields.lossValue}
+          </span>
           <span className="font-mono text-lg font-bold tabular-nums text-rose-800 dark:text-rose-300">
             {formatCurrency(estLoss)}
           </span>
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
             {t.actions.cancel}
           </button>
-          <button type="submit" className="rounded-xl bg-rose-700 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-800">
+          <button
+            type="submit"
+            className="rounded-xl bg-rose-700 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+          >
             {t.actions.save}
           </button>
         </div>
       </form>
+    </ModalFrame>
+  );
+}
+
+/* 8. Site Backup, Restore & Remove All Data Modal */
+export function BackupDataModal({
+  open,
+  onClose,
+  t,
+  onDownloadBackup,
+  onRestoreBackup,
+  onClearAllData,
+}: {
+  open: boolean;
+  onClose: () => void;
+  t: TranslationDictionary;
+  onDownloadBackup: () => Promise<string | null>;
+  onRestoreBackup: (payload: { store?: Partial<StoreSnapshot> } & Partial<StoreSnapshot>) => Promise<string | null>;
+  onClearAllData: () => Promise<string | null>;
+}) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setConfirmClear(false);
+      setFeedback(null);
+    }
+  }, [open]);
+
+  if (!open) return null;
+
+  const handleDownload = async () => {
+    setBusy(true);
+    setFeedback(null);
+    const err = await onDownloadBackup();
+    setBusy(false);
+    if (err) setFeedback({ type: 'err', text: err });
+  };
+
+  const handleFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const raw = await file.text();
+      const parsed = JSON.parse(raw) as { store?: Partial<StoreSnapshot> } & Partial<StoreSnapshot>;
+      const err = await onRestoreBackup(parsed);
+      if (err) setFeedback({ type: 'err', text: err });
+      else setFeedback({ type: 'ok', text: t.backup.restoreSuccess });
+    } catch {
+      setFeedback({ type: 'err', text: t.backup.invalidFile });
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const handleClearAll = async () => {
+    setBusy(true);
+    setFeedback(null);
+    const err = await onClearAllData();
+    setBusy(false);
+    setConfirmClear(false);
+    if (err) setFeedback({ type: 'err', text: err });
+    else setFeedback({ type: 'ok', text: t.backup.clearSuccess });
+  };
+
+  return (
+    <ModalFrame title={t.backup.modalTitle} onClose={onClose}>
+      <div className="space-y-4">
+        {feedback && (
+          <p
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              feedback.type === 'ok'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
+            }`}
+          >
+            {feedback.text}
+          </p>
+        )}
+
+        {/* Export Backup */}
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/30">
+          <h3 className="font-display text-sm font-bold text-emerald-950 dark:text-emerald-200">
+            {t.backup.exportTitle}
+          </h3>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t.backup.exportDesc}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleDownload}
+            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>{t.backup.downloadBtn}</span>
+          </button>
+        </div>
+
+        {/* Restore Backup */}
+        <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-800/70 dark:bg-sky-950/30">
+          <h3 className="font-display text-sm font-bold text-sky-950 dark:text-sky-200">
+            {t.backup.restoreTitle}
+          </h3>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t.backup.restoreDesc}</p>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleFilePick}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span>{t.backup.selectFileBtn}</span>
+          </button>
+        </div>
+
+        {/* Remove All Data */}
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 dark:border-rose-800/70 dark:bg-rose-950/30">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <div className="flex-1">
+              <h3 className="font-display text-sm font-bold text-rose-950 dark:text-rose-200">
+                {t.backup.clearTitle}
+              </h3>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t.backup.clearDesc}</p>
+
+              {!confirmClear ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setConfirmClear(true)}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>{t.backup.clearBtn}</span>
+                </button>
+              ) : (
+                <div className="mt-3 space-y-2.5 rounded-lg border border-rose-300 bg-white p-3 dark:border-rose-700 dark:bg-slate-900">
+                  <p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+                    {t.backup.clearWarning}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleClearAll}
+                      className="rounded-lg bg-rose-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+                    >
+                      {t.backup.clearConfirmBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(false)}
+                      className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                    >
+                      {t.actions.cancel}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* 9. Reusable Delete Confirmation Modal */
+export function ConfirmDeleteModal({
+  open,
+  itemLabel,
+  t,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  itemLabel: string;
+  t: TranslationDictionary;
+  onCancel: () => void;
+  onConfirm: () => Promise<void> | void;
+}) {
+  const [busy, setBusy] = useState(false);
+
+  if (!open) return null;
+
+  const handleConfirm = async () => {
+    setBusy(true);
+    try {
+      await onConfirm();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <ModalFrame title={t.confirm.deleteTitle} onClose={onCancel}>
+      <div className="space-y-4">
+        <p className="text-sm text-slate-700 dark:text-slate-200">{t.confirm.deleteDesc}</p>
+        <p className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+          {itemLabel}
+        </p>
+        <div className="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+          >
+            {t.actions.cancel}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleConfirm}
+            className="rounded-xl bg-rose-700 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+          >
+            {t.actions.delete}
+          </button>
+        </div>
+      </div>
     </ModalFrame>
   );
 }

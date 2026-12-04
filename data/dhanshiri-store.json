@@ -71,15 +71,15 @@
       "nameAr": "أرز مينيكيت فاخر (٥ كجم)",
       "category": "Grains & Staples",
       "rackId": "rack-1",
-      "buyPrice": 345,
+      "buyPrice": 340,
       "sellPrice": 390,
       "stockQuantity": 48,
       "lowStockThreshold": 12,
       "unit": "bag",
       "batchNumber": "B-2601",
       "expiryDate": "2027-08-01",
-      "supplier": "Dhanshiri Agro Mills",
-      "updatedAt": "2026-12-03T16:00:00.000Z"
+      "supplier": "Test Sup",
+      "updatedAt": "2026-12-04T10:20:30.145Z"
     },
     {
       "id": "prod-2",
@@ -411,6 +411,203 @@
       "lossValue": 240,
       "notes": "Bottle seal cracked on shelf restock",
       "loggedAt": "2026-12-02T14:00:00.000Z"
+    }
+  ],
+  "historyLogs": [
+    {
+      "id": "hist-fe11d85c",
+      "section": "system",
+      "action": "restore",
+      "entityName": "Site Backup Restored",
+      "details": "Restored 10 products, 5 racks, 4 sales",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:30.194Z"
+    },
+    {
+      "id": "hist-b070a33d",
+      "section": "system",
+      "action": "backup",
+      "entityName": "Full Site Backup",
+      "details": "Exported 10 products, 5 racks, 4 sales",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:30.148Z"
+    },
+    {
+      "id": "hist-48c793e3",
+      "section": "stockIn",
+      "action": "delete",
+      "entityId": "sin-c846b96b",
+      "entityName": "PO-2026-373",
+      "details": "Removed stock-in for Miniket Premium Rice (5 kg) (-5)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:30.145Z"
+    },
+    {
+      "id": "hist-40daeeaa",
+      "section": "stockIn",
+      "action": "create",
+      "entityId": "sin-c846b96b",
+      "entityName": "PO-2026-373",
+      "details": "Received +5 Miniket Premium Rice (5 kg) from Test Sup (৳1700)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.138Z"
+    },
+    {
+      "id": "hist-2052c195",
+      "section": "customSales",
+      "action": "delete",
+      "entityId": "csale-cf2f1e9a",
+      "entityName": "CS-2026-737",
+      "details": "Deleted Bulk Edited (Org)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.131Z"
+    },
+    {
+      "id": "hist-175aec21",
+      "section": "customSales",
+      "action": "edit",
+      "entityId": "csale-cf2f1e9a",
+      "entityName": "CS-2026-737",
+      "details": "Updated Bulk Edited · ৳500",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.126Z"
+    },
+    {
+      "id": "hist-abf57fd1",
+      "section": "customSales",
+      "action": "create",
+      "entityId": "csale-cf2f1e9a",
+      "entityName": "CS-2026-737",
+      "details": "Bulk Test for Org · ৳450",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.117Z"
+    },
+    {
+      "id": "hist-6195c591",
+      "section": "sales",
+      "action": "delete",
+      "entityId": "sale-17ac897c",
+      "entityName": "INV-2026-2813",
+      "details": "Deleted sale of 3x Miniket Premium Rice (5 kg) (restored stock)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.110Z"
+    },
+    {
+      "id": "hist-dcfd0621",
+      "section": "sales",
+      "action": "edit",
+      "entityId": "sale-17ac897c",
+      "entityName": "INV-2026-2813",
+      "details": "Updated Miniket Premium Rice (5 kg) (3x · ৳1160)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.103Z"
+    },
+    {
+      "id": "hist-7a6a7814",
+      "section": "sales",
+      "action": "create",
+      "entityId": "sale-17ac897c",
+      "entityName": "INV-2026-2813",
+      "details": "Sold 2x Miniket Premium Rice (5 kg) · ৳780",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.091Z"
+    },
+    {
+      "id": "hist-441ff245",
+      "section": "system",
+      "action": "backup",
+      "entityName": "Full Site Backup",
+      "details": "Exported 10 products, 5 racks, 4 sales",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.081Z"
+    },
+    {
+      "id": "hist-187b692c",
+      "section": "sales",
+      "action": "delete",
+      "entityId": "sale-633708de",
+      "entityName": "INV-2026-5942",
+      "details": "Deleted sale of 2x Miniket Premium Rice (5 kg) (restored stock)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:22.076Z"
+    },
+    {
+      "id": "hist-9d0117d4",
+      "section": "sales",
+      "action": "create",
+      "entityId": "sale-633708de",
+      "entityName": "INV-2026-5942",
+      "details": "Sold 2x Miniket Premium Rice (5 kg) · ৳780",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.108Z"
+    },
+    {
+      "id": "hist-8fd6715d",
+      "section": "racks",
+      "action": "delete",
+      "entityId": "rack-f5f31ed2",
+      "entityName": "Test Rack Edited",
+      "details": "Deleted rack R-99",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.103Z"
+    },
+    {
+      "id": "hist-7087c8df",
+      "section": "racks",
+      "action": "edit",
+      "entityId": "rack-f5f31ed2",
+      "entityName": "Test Rack Edited",
+      "details": "Updated rack R-99 · Main Floor",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.099Z"
+    },
+    {
+      "id": "hist-6e1d2c7f",
+      "section": "racks",
+      "action": "create",
+      "entityId": "rack-f5f31ed2",
+      "entityName": "Test Rack",
+      "details": "Created rack R-99 at Main Floor (capacity 50)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.093Z"
+    },
+    {
+      "id": "hist-54c2a486",
+      "section": "system",
+      "action": "backup",
+      "entityName": "Full Site Backup",
+      "details": "Exported 10 products, 5 racks, 4 sales",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.087Z"
+    },
+    {
+      "id": "hist-2cc5b748",
+      "section": "racks",
+      "action": "delete",
+      "entityId": "rack-c0b62c5b",
+      "entityName": "Test Rack",
+      "details": "Deleted rack R-99",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:20:11.084Z"
+    },
+    {
+      "id": "hist-c6c1c7d9",
+      "section": "racks",
+      "action": "create",
+      "entityId": "rack-c0b62c5b",
+      "entityName": "Test Rack",
+      "details": "Created rack R-99 at Main Floor (capacity 50)",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:19:56.167Z"
+    },
+    {
+      "id": "hist-fd234a9c",
+      "section": "system",
+      "action": "backup",
+      "entityName": "Full Site Backup",
+      "details": "Exported 10 products, 5 racks, 4 sales",
+      "actor": "naim",
+      "timestamp": "2026-12-04T10:19:56.162Z"
     }
   ]
 }

@@ -106,6 +106,30 @@ export interface DamageLogRecord {
   loggedAt: string;
 }
 
+export type HistoryAction = 'create' | 'edit' | 'delete' | 'backup' | 'restore' | 'clear';
+
+export type HistorySection =
+  | 'overview'
+  | 'products'
+  | 'racks'
+  | 'sales'
+  | 'customSales'
+  | 'stockIn'
+  | 'damages'
+  | 'reports'
+  | 'system';
+
+export interface HistoryRecord {
+  id: string;
+  section: HistorySection;
+  action: HistoryAction;
+  entityId?: string;
+  entityName: string;
+  details: string;
+  actor: string;
+  timestamp: string;
+}
+
 export interface StoreSnapshot {
   racks: Rack[];
   products: Product[];
@@ -113,6 +137,7 @@ export interface StoreSnapshot {
   customSales: CustomSaleRecord[];
   stockIns: StockInRecord[];
   damageLogs: DamageLogRecord[];
+  historyLogs: HistoryRecord[];
 }
 
 export interface AuthState {
